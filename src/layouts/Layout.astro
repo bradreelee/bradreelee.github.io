@@ -9,9 +9,11 @@ interface Props {
   description?: string;
   /** Language-neutral path of this page in the other language; defaults to the same page. */
   alternate?: string;
+  /** Widens the column 1.5x on large screens. Used for blog posts. */
+  wide?: boolean;
 }
 
-const { lang, title } = Astro.props;
+const { lang, title, wide = false } = Astro.props;
 const profile = profiles[lang];
 const t = ui[lang];
 const description = Astro.props.description ?? profile.headline;
@@ -53,7 +55,7 @@ const nav = [
     <title>{fullTitle}</title>
   </head>
   <body class="bg-stone-50 text-stone-800 antialiased dark:bg-stone-950 dark:text-stone-200">
-    <div class="mx-auto max-w-xl px-5">
+    <div class:list={['mx-auto px-5', wide ? 'max-w-[54rem]' : 'max-w-xl']}>
       <header class="flex items-center justify-between gap-4 py-6 text-sm">
         <a href={localize(lang, '/')} class="font-semibold text-stone-900 dark:text-stone-100">@bradreelee</a>
         <div class="flex items-center gap-5">

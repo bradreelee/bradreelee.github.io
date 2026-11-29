@@ -26,7 +26,7 @@ const project = post.data.project
 const translated = (await slugsIn('blog', otherLang(lang))).has(slug);
 ---
 
-<Layout lang={lang} title={post.data.title} description={post.data.description} alternate={translated ? `/blog/${slug}/` : '/blog/'}>
+<Layout lang={lang} title={post.data.title} description={post.data.description} alternate={translated ? `/blog/${slug}/` : '/blog/'} wide>
   <article>
     <time class="text-sm tabular-nums text-stone-500" datetime={post.data.pubDate.toISOString()}>
       {fmtDate(lang, post.data.pubDate, true)}
