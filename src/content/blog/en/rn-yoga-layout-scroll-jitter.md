@@ -1,5 +1,5 @@
 ---
-title: "[React Native] Understanding the Yoga Layout Engine: A Scroll Jitter Case Study"
+title: "Understanding the Yoga Layout Engine: A Scroll Jitter Case Study"
 description: ""
 pubDate: 2026-11-28
 tags: [React Native]
