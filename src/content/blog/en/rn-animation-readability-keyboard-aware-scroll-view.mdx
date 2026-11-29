@@ -326,3 +326,25 @@ But once the layout changes over the course of an animation, and you have to con
 
 The problem is not the length of the code, but the growing number of dimensions you need to understand it.
 
+## Readability of animation code
+
+So far we have looked at why animation code is hard to understand. Code that is hard to understand is hard to write logically, and that hurts maintainability.
+
+But beyond those traits, animation code is hard to keep maintainable for other reasons too.
+
+### Two threads
+
+This may be specific to React Native. In React Native, two main threads drive the app:
+
+1. The JS thread, which runs React written in JS
+2. The main thread (the UI thread), which runs native components and libraries such as Reanimated
+
+React's render frames follow one another as discrete steps. The formula <Formula tex="\mathit{UI} = f(\mathit{state})" /> is closer to a discontinuous function than a continuous one. A UI showing one state is on screen, a user interaction computes the next state, and the UI updates.
+
+<figure>
+  <img src="/images/blog/animation-readability/en/render-timeline.webp" alt="Timeline where React rendering on the JS thread changes in steps each time state changes after user input, while animation on the UI thread computes a value every ~16.7ms and changes along a smooth curve" loading="lazy" decoding="async" />
+  <figcaption>React rendering updates the UI in steps only when state changes, while animation on the UI thread computes a value every frame and changes almost continuously.</figcaption>
+</figure>
+
+The UI thread, where native components are drawn, is also a sequence of discrete states, but when it runs animation code it is at least more continuous than React's render frames.
+
