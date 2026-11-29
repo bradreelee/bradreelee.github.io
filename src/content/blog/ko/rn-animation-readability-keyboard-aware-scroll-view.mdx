@@ -10,6 +10,7 @@ draft: false
 import Formula from '../../../components/Formula.astro';
 import Demo from '../../../components/Demo.astro';
 import Collapsible from '../../../components/Collapsible.astro';
+import Callout from '../../../components/Callout.astro';
 import JumpBackButton from '../../../components/JumpBackButton.astro';
 import SimpleAnimations from '../../../components/demos/SimpleAnimations.tsx';
 import Counter from '../../../components/demos/Counter.tsx';
@@ -576,5 +577,13 @@ function NaiveKeyboardAwareScrollView({ children, bottomOffset = 24 }) {
   );
 }
 ```
+
+<Callout>
+
+[react-native-keyboard-controller의 KeyboardAwareScrollView](https://github.com/kirillzyusko/react-native-keyboard-controller/blob/main/src/components/KeyboardAwareScrollView/index.tsx)도 이런 방식으로 되어 있습니다. `keyboardWillAppear`, `pendingSelectionForFocus` 등 15개가 넘는 shared value 플래그를 `onStart`, `onMove`, `onEnd`, `onSelectionChange`에서 나눠 읽고 쓰면서, 이벤트가 어떤 순서로 들어와도 맞게 동작하도록 막고 있습니다.
+
+다만 스페이서 대신 ScrollView의 inset을 늘리는 방식이라, 스페이서가 그려질 때까지 기다리는 문제는 생기지 않습니다.
+
+</Callout>
 
 </Collapsible>

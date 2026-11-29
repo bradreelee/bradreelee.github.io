@@ -1,0 +1,32 @@
+---
+// A Notion-style callout: an icon next to a tinted block of text.
+interface Props {
+  icon?: string;
+}
+const { icon = '💡' } = Astro.props;
+---
+
+<aside class="callout not-prose my-6 flex gap-3 rounded-lg bg-stone-100 px-4 py-3.5 text-[0.95rem] leading-relaxed text-stone-700 dark:bg-stone-800/70 dark:text-stone-300">
+  <span class="shrink-0 select-none text-lg leading-snug" aria-hidden="true">{icon}</span>
+  <div class="min-w-0 space-y-2">
+    <slot />
+  </div>
+</aside>
+
+<style>
+  .callout :global(a) {
+    text-decoration: underline;
+    text-underline-offset: 3px;
+  }
+  .callout :global(code) {
+    border-radius: 0.25rem;
+    background: rgb(0 0 0 / 0.06);
+    padding: 0.05rem 0.3rem;
+    font-size: 0.85em;
+  }
+  @media (prefers-color-scheme: dark) {
+    .callout :global(code) {
+      background: rgb(255 255 255 / 0.08);
+    }
+  }
+</style>
