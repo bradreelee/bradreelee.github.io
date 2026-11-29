@@ -3,15 +3,19 @@
 // typography plugin from restyling the component's own markup.
 interface Props {
   label?: string;
+  caption?: string;
 }
-const { label = 'Preview' } = Astro.props;
+const { label = 'Preview', caption } = Astro.props;
 ---
 
-<figure class="not-prose relative my-8 overflow-hidden rounded-xl border border-stone-200 dark:border-stone-800">
-  <figcaption class="border-b border-stone-200 bg-stone-50 px-4 py-2 text-xs font-medium text-stone-500 dark:border-stone-800 dark:bg-stone-900 dark:text-stone-400">
-    {label}
-  </figcaption>
-  <div class="flex justify-center bg-stone-100 px-4 py-10 text-gray-900 dark:bg-stone-900/60">
-    <slot />
+<figure class="not-prose my-8">
+  <div class="relative overflow-hidden rounded-xl border border-stone-200 dark:border-stone-800">
+    <div class="border-b border-stone-200 bg-stone-50 px-4 py-2 text-xs font-medium text-stone-500 dark:border-stone-800 dark:bg-stone-900 dark:text-stone-400">
+      {label}
+    </div>
+    <div class="flex justify-center bg-stone-100 px-4 py-10 text-gray-900 dark:bg-stone-900/60">
+      <slot />
+    </div>
   </div>
+  {caption && <figcaption class="mt-3 text-sm text-stone-500 dark:text-stone-400">{caption}</figcaption>}
 </figure>
