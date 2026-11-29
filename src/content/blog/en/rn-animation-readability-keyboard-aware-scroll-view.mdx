@@ -467,12 +467,10 @@ function NaiveKeyboardAwareScrollView({ children, bottomOffset = 24 }) {
   const { input } = useReanimatedFocusedInput();
   const { height: keyboardHeight } = useReanimatedKeyboardAnimation();
 
-  // The spacer height drives layout, so it lives in React state
   const [spacerHeight, setSpacerHeight] = useState(0);
   const viewportHeight = useSharedValue(0);
   const contentHeight = useSharedValue(0);
 
-  // Flags to remember what situation we are in
   const isKeyboardMoving = useSharedValue(false);
   const targetKeyboardHeight = useSharedValue(0);
   const scrollYBeforeKeyboard = useSharedValue(0);
@@ -491,10 +489,8 @@ function NaiveKeyboardAwareScrollView({ children, bottomOffset = 24 }) {
     const target = scrollYBeforeKeyboard.value + overlap;
     const maxScroll = contentHeight.value - viewportHeight.value;
     if (target > maxScroll) {
-      // The content is too short to scroll that far. Grow the spacer and try again later.
       pendingScrollY.value = target;
       waitingForSpacer.value = true;
-      // Which render does this spacerHeight inside the worklet come from?
       scheduleOnRN(setSpacerHeight, spacerHeight + target - maxScroll);
       return;
     }
@@ -508,12 +504,12 @@ function NaiveKeyboardAwareScrollView({ children, bottomOffset = 24 }) {
         isKeyboardMoving.value = true;
         targetKeyboardHeight.value = e.height;
         if (e.height > 0 && keyboardHeight.value === 0) {
-          scrollYBeforeKeyboard.value = scrollY.value; // remember where we were before it opened
+          scrollYBeforeKeyboard.value = scrollY.value;
         }
       },
       onMove: (e) => {
         'worklet';
-        if (waitingForSpacer.value) return; // skip while waiting for the spacer?
+        if (waitingForSpacer.value) return;
         scrollToFocused(e.height, false);
       },
       onEnd: (e) => {
@@ -522,41 +518,38 @@ function NaiveKeyboardAwareScrollView({ children, bottomOffset = 24 }) {
         if (e.height === 0) {
           scheduleOnRN(setSpacerHeight, 0);
           pendingScrollY.value = null;
-          waitingForSpacer.value = false; // forget this line and it never scrolls again
+          waitingForSpacer.value = false;
         }
       },
     },
     [],
   );
 
-  // When the focused input changes
+  const scrollToFocusedNextFrame = (target: number) => {
+    requestAnimationFrame(() => {
+      scheduleOnUI(() => {
+        'worklet';
+        if (lastFocusedTarget.value !== target) return;
+        scrollYBeforeKeyboard.value = scrollY.value;
+        scrollToFocused(targetKeyboardHeight.value, true);
+      });
+    });
+  };
+
   useAnimatedReaction(
     () => input.value?.target,
     (target, previous) => {
       if (target === undefined || target === previous) return;
       lastFocusedTarget.value = target;
-      // If the keyboard is moving, onMove will take care of it... right?
       if (isKeyboardMoving.value) return;
       if (targetKeyboardHeight.value > 0) {
-        // The keyboard is already open, but input.value may still hold the old position, so wait a frame.
-        scheduleOnRN(() =>
-          requestAnimationFrame(() =>
-            scheduleOnUI(() => {
-              'worklet';
-              if (lastFocusedTarget.value !== target) return; // give up if focus moved again in the meantime
-              scrollYBeforeKeyboard.value = scrollY.value;
-              scrollToFocused(targetKeyboardHeight.value, true);
-            }),
-          ),
-        );
+        scheduleOnRN(scrollToFocusedNextFrame, target);
       }
     },
   );
 
-  // Run the deferred scroll once the spacer has laid out
   const handleSpacerLayout = () => {
     if (!waitingForSpacer.value) return;
-    // contentHeight may not have caught up yet, so one more frame...
     requestAnimationFrame(() => {
       waitingForSpacer.value = false;
       const y = pendingScrollY.value;
