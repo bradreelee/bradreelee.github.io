@@ -21,20 +21,23 @@ import { ProductListWithEffects, ProductListDerived } from '../../../components/
 
 이 글은 그러한 과정에서 얻은 경험 중 하나인 *이해하기 쉬운 애니메이션 코드를 작성하고 유지보수성을 높이는 접근*에 대해 다룹니다.
 
-<div class="not-prose my-8 grid gap-6 sm:grid-cols-3 sm:gap-3">
-  <figure class="m-0">
-    <video src="/videos/blog/animation-readability/keyboard-reopen.mp4" autoplay muted loop playsinline class="mx-auto w-full max-w-60 rounded-lg border border-stone-200 dark:border-stone-800" aria-label="키보드를 닫았다가 같은 필드를 다시 눌렀을 때"></video>
-    <figcaption class="mt-2 text-center text-xs text-stone-500 dark:text-stone-400">키보드를 닫았다가 같은 필드를 다시 눌렀을 때</figcaption>
-  </figure>
-  <figure class="m-0">
-    <video src="/videos/blog/animation-readability/keyboard-growing-field.mp4" autoplay muted loop playsinline class="mx-auto w-full max-w-60 rounded-lg border border-stone-200 dark:border-stone-800" aria-label="입력 필드가 늘어나고 줄어들 때"></video>
-    <figcaption class="mt-2 text-center text-xs text-stone-500 dark:text-stone-400">입력 필드가 늘어나고 줄어들 때</figcaption>
-  </figure>
-  <figure class="m-0">
-    <video src="/videos/blog/animation-readability/keyboard-focus-move.mp4" autoplay muted loop playsinline class="mx-auto w-full max-w-60 rounded-lg border border-stone-200 dark:border-stone-800" aria-label="위아래 필드로 포커스를 옮길 때"></video>
-    <figcaption class="mt-2 text-center text-xs text-stone-500 dark:text-stone-400">위아래 필드로 포커스를 옮길 때</figcaption>
-  </figure>
-</div>
+<figure class="not-prose my-8">
+  <div class="grid gap-6 sm:grid-cols-3 sm:gap-3">
+    <figure class="m-0">
+      <video src="/videos/blog/animation-readability/keyboard-reopen.mp4" autoplay muted loop playsinline class="mx-auto w-full max-w-60 rounded-lg border border-stone-200 dark:border-stone-800" aria-label="키보드를 닫았다가 같은 필드를 다시 눌렀을 때"></video>
+      <figcaption class="mt-2 text-center text-xs text-stone-500 dark:text-stone-400">키보드를 닫았다가 같은 필드를 다시 눌렀을 때</figcaption>
+    </figure>
+    <figure class="m-0">
+      <video src="/videos/blog/animation-readability/keyboard-growing-field.mp4" autoplay muted loop playsinline class="mx-auto w-full max-w-60 rounded-lg border border-stone-200 dark:border-stone-800" aria-label="입력 필드가 늘어나고 줄어들 때"></video>
+      <figcaption class="mt-2 text-center text-xs text-stone-500 dark:text-stone-400">입력 필드가 늘어나고 줄어들 때</figcaption>
+    </figure>
+    <figure class="m-0">
+      <video src="/videos/blog/animation-readability/keyboard-focus-move.mp4" autoplay muted loop playsinline class="mx-auto w-full max-w-60 rounded-lg border border-stone-200 dark:border-stone-800" aria-label="위아래 필드로 포커스를 옮길 때"></video>
+      <figcaption class="mt-2 text-center text-xs text-stone-500 dark:text-stone-400">위아래 필드로 포커스를 옮길 때</figcaption>
+    </figure>
+  </div>
+  <figcaption class="mt-4 text-center text-sm text-stone-500 dark:text-stone-400">프로젝트에서 구현했던 Keyboard Aware ScrollView 애니메이션 (샘플 앱에서 재현)</figcaption>
+</figure>
 
 ## 내가 만든 애니메이션 코드는 구렸다
 
