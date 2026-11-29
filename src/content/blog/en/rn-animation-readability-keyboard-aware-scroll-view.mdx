@@ -597,3 +597,24 @@ The state values are too fragmented for a human to follow. Nothing separates wha
 In the end, all we need is to compute the next state <Formula tex="\mathit{State}_{n+1}" /> from the previous state <Formula tex="\mathit{State}_n" />, given an input that describes a change in the environment (for example, the keyboard appearing or an input gaining focus).
 
 Built on a reducer like the one above, this problem can be modeled as an *event-driven state machine*.
+
+<figure>
+  <img src="/images/blog/animation-readability/phase-machine.webp" alt="State machine diagram with three states, stable, awaitingFocusMeasurement and awaitingScrollRange, and transitions numbered 1 to 8" loading="lazy" decoding="async" />
+</figure>
+
+There are three states.
+
+- `stable`: no scroll is pending. When the keyboard moves and a scroll can happen right away, it scrolls on the spot.
+- `awaitingFocusMeasurement`: focus moved to another field while the keyboard was open, and the new field's position is waiting to be re-measured.
+- `awaitingScrollRange`: the scroll target is known, but the content is too short to scroll that far, so it waits for the spacer to grow.
+
+The transitions are as follows.
+
+1. When the keyboard moves or the input grows and the scroll range is too short, the spacer grows and the machine waits for range.
+2. If the range is still too short when it checks again a few frames later, it keeps waiting.
+3. Once the range is enough, it scrolls with `scrollTo` and returns to `stable`.
+4. When focus moves to another field while the keyboard is open, it waits for that field's position to be re-measured.
+5. When the measurement is in and the range is enough, it scrolls with `scrollTo` and returns to `stable`.
+6. When the measurement is in but the range is too short, it moves to waiting for range.
+7. When focus moves to another field while waiting for range, it moves to waiting for the measurement.
+8. Whenever the keyboard closes, it returns to `stable` from any state and resets the spacer and the recorded positions.
