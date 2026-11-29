@@ -1,6 +1,6 @@
 ---
 title: "[WIP] [React Native] Making Animation Code More Readable feat. Input-Aware ScrollView"
-description: "This post is a work in progress."
+description: "An approach to writing animation code that is easy to understand and maintain."
 pubDate: 2026-11-28
 tags: [React Native]
 project: bankx
@@ -9,21 +9,78 @@ draft: false
 
 import Demo from '../../../components/Demo.astro';
 import Collapsible from '../../../components/Collapsible.astro';
+import Counter from '../../../components/demos/Counter.tsx';
 import ProductCard from '../../../components/demos/ProductCard.tsx';
+import { ProductListWithEffects, ProductListDerived } from '../../../components/demos/ProductList.tsx';
 
 > This post is a work in progress. More content is coming.
 
-## Code example
+I joined the [BankX internet bank project in Thailand](/en/projects/bankx/) as an engineer from a contracted partner. I built many features, but contributed most to animation. I have always enjoyed building things you can see, so whenever designers brought animation requirements I volunteered for them, and ended up implementing most of the app's signature animations.
 
-<Collapsible summary="Show code · ProductCard.tsx">
+This post covers one lesson from that work: *an approach to writing animation code that is easy to understand and maintain.*
 
-```tsx
-import { useState } from 'react';
-import { ArrowUpRight, Heart, ShoppingBag, Star } from 'lucide-react';
+{/* TODO Add videos of the animations I built */}
 
-export default function ProductCard() {
-  const [liked, setLiked] = useState(false);
+## My animation code was bad
 
+On most projects, one engineer ends up owning a feature deeply, and jokes like "only you can touch that now" start going around. The animation features I owned were in the same situation. As a contractor I would eventually leave that code behind, but even setting that aside, I wanted to fix a situation where nobody else could maintain the code I wrote.
+
+At first I assumed my animation code was hard to understand purely because of my coding skill. If the cause is skill, the fix is to improve that skill, which left me two options:
+
+1. Grow fast in a short time.
+2. Use AI.
+
+Option 1 did not fit a busy project (an excuse, admittedly), and option 2 required effort to avoid throwing irresponsible prompts like "make this more readable" at the AI.
+
+Above all, rather than a shallow framing like "I wrote bad code, so I rewrote it well", I wanted a logical approach: list the concrete causes of the problem and find a solution for each. I believe *turning tacit knowledge that depends on individual skill and intuition into explicit problem-solving principles is an even more important skill in the age of AI.*
+
+## How hard code is to read
+
+Animation code is not the only code that is hard to read. Here are common kinds of code in React projects, ordered by how hard they are to understand.
+
+### A component with simple JSX and little state
+
+The [counter example](https://www.google.com/search?q=react+counter+example), a favorite introduction in React (and most client libraries and frameworks), has simple state and few elements on screen.
+
+<Demo label="Live preview">
+  <Counter client:visible />
+</Demo>
+
+<Collapsible summary="Counter.jsx">
+
+```jsx
+function Counter() {
+  const [count, setCount] = useState(0);
+
+  const increment = () => setCount(count => count + 1);
+  const decrement = () => setCount(count => count - 1);
+
+  return (
+    <View>
+      <Text>{count}</Text>
+      <Button title="+" onPress={increment} />
+      <Button title="-" onPress={decrement} />
+    </View>
+  );
+}
+```
+
+</Collapsible>
+
+There is little state, state transitions are explicit, and you can trace each state in your head. It is a good way to build intuition for *UI = f(state)*, which shows up often in the React docs.
+
+### JSX with a complex layout
+
+Even with little state, a moderately complex layout makes code hard to understand at a glance.
+
+<Demo label="Live preview">
+  <ProductCard client:visible />
+</Demo>
+
+<Collapsible summary="ProductCard.jsx">
+
+```jsx
+function ProductCard() {
   return (
     <article className="flex w-full max-w-sm flex-col overflow-hidden rounded-2xl border border-gray-200 bg-white">
       <div className="relative aspect-[4/3] overflow-hidden bg-gray-100">
@@ -35,17 +92,8 @@ export default function ProductCard() {
         <span className="absolute left-3 top-3 rounded-md bg-black px-2 py-1 text-xs text-white">
           BEST SELLER
         </span>
-        <button
-          type="button"
-          aria-label={liked ? 'Remove from wishlist' : 'Add to wishlist'}
-          aria-pressed={liked}
-          onClick={() => setLiked((v) => !v)}
-          className="absolute right-3 top-3 flex h-9 w-9 items-center justify-center rounded-full bg-white/90 shadow-sm transition-transform active:scale-90"
-        >
-          <Heart
-            size={18}
-            className={liked ? 'fill-red-500 text-red-500' : 'text-gray-900'}
-          />
+        <button className="absolute right-3 top-3 flex h-9 w-9 items-center justify-center rounded-full bg-white/90 shadow-sm">
+          <Heart size={18} />
         </button>
       </div>
 
@@ -98,6 +146,160 @@ export default function ProductCard() {
 
 </Collapsible>
 
+The code above has no `useState`, `useEffect`, event handlers or conditionals; it declares purely static UI. Yet to understand it you need not just the code but the rendered screen. In other words, *the rendered screen is one more context on top of the code.* On top of that, layout means that to understand one component's layout you also need to look at its parent's.
+
+Unlike the previous example, you cannot read this code in isolation.
+
+### Code with a lot of state
+
+Carelessly adding state makes it easy to write anti-patterns.
+
+<Collapsible kind="section" summary="Chained state and effects">
+
 <Demo label="Live preview">
-  <ProductCard client:visible />
+  <ProductListWithEffects client:visible />
 </Demo>
+
+<Collapsible summary="ProductList.jsx">
+
+```jsx
+function ProductList({ products }) {
+  const [query, setQuery] = useState('');
+  const [category, setCategory] = useState('all');
+  const [sortOrder, setSortOrder] = useState('asc');
+
+  const [filteredProducts, setFilteredProducts] = useState([]);
+  const [sortedProducts, setSortedProducts] = useState([]);
+  const [totalCount, setTotalCount] = useState(0);
+
+  useEffect(() => {
+    const filtered = products.filter(product =>
+      product.name.includes(query) &&
+      (category === 'all' || product.category === category)
+    );
+
+    setFilteredProducts(filtered);
+  }, [products, query, category]);
+
+  useEffect(() => {
+    const sorted = [...filteredProducts].sort((a, b) =>
+      sortOrder === 'asc'
+        ? a.price - b.price
+        : b.price - a.price
+    );
+
+    setSortedProducts(sorted);
+  }, [filteredProducts, sortOrder]);
+
+  useEffect(() => {
+    setTotalCount(sortedProducts.length);
+  }, [sortedProducts]);
+
+  return (
+    <div>
+      <SearchInput value={query} onChange={setQuery} />
+      <CategorySelect value={category} onChange={setCategory} />
+      <SortSelect value={sortOrder} onChange={setSortOrder} />
+      <p>{totalCount} products found</p>
+      <ProductGrid products={sortedProducts} />
+    </div>
+  );
+}
+```
+
+</Collapsible>
+
+The code itself is not hard, but to understand what appears on screen when `query` changes, you have to trace the dependencies between several states and effects.
+
+<figure>
+  <img src="/images/blog/animation-readability/effect-chain.webp" alt="Diagram of query, category and products flowing through three useEffects into filteredProducts, sortedProducts and totalCount" loading="lazy" decoding="async" />
+  <figcaption>One state change triggers a chain of effects and state updates.</figcaption>
+</figure>
+
+Add a bit more state and a bug, and this becomes hard to trace.
+
+</Collapsible>
+
+<Collapsible kind="section" summary="Using derived state">
+
+<Demo label="Live preview">
+  <ProductListDerived client:visible />
+</Demo>
+
+<Collapsible summary="ProductList.jsx">
+
+```jsx
+function ProductList({ products }) {
+  const [query, setQuery] = useState('');
+  const [category, setCategory] = useState('all');
+  const [sortOrder, setSortOrder] = useState('asc');
+
+  const filteredProducts = products.filter(product =>
+    product.name.includes(query) &&
+    (category === 'all' || product.category === category)
+  );
+
+  const sortedProducts = [...filteredProducts].sort((a, b) =>
+    sortOrder === 'asc'
+      ? a.price - b.price
+      : b.price - a.price
+  );
+
+  const totalCount = sortedProducts.length;
+
+  return (
+    <div>
+      <SearchInput value={query} onChange={setQuery} />
+      <CategorySelect value={category} onChange={setCategory} />
+      <SortSelect value={sortOrder} onChange={setSortOrder} />
+      <p>{totalCount} products found</p>
+      <ProductGrid products={sortedProducts} />
+    </div>
+  );
+}
+```
+
+</Collapsible>
+
+<figure>
+  <img src="/images/blog/animation-readability/derived-state.webp" alt="Diagram of filteredProducts, sortedProducts and totalCount computed in order during a single render" loading="lazy" decoding="async" />
+  <figcaption>All derived values are computed in a single render.</figcaption>
+</figure>
+
+The React docs cover this pattern explicitly.
+
+- [You Might Not Need an Effect — Updating state based on props or state](https://react.dev/learn/you-might-not-need-an-effect#updating-state-based-on-props-or-state)
+- [You Might Not Need an Effect — Chains of computations](https://react.dev/learn/you-might-not-need-an-effect#chains-of-computations)
+
+</Collapsible>
+
+Code like this, with unnecessary derived state and chains of unnecessary effects, is easy to make understandable with a little effort. The problem itself is not complex; the implementation added complexity that did not need to be there.
+
+This is called *accidental complexity.*
+
+### Asynchronous code
+
+The opposite of accidental complexity is *essential complexity*, and asynchronous code is the classic example. API calls are usually asynchronous, and on a nondeterministic network the order of requests does not have to match the order of responses. That is part of the essential complexity of async work.
+
+<figure>
+  <img src="/images/blog/animation-readability/async-race.webp" alt="Diagram showing synchronous code running A1–A3 then B1–B3 in order, while asynchronous code can interleave the steps of A and B in several orders" loading="lazy" decoding="async" />
+</figure>
+
+Even though JavaScript's event loop runs on a single thread, this logical interleaving can always happen. There are even papers on why async code needs care:
+
+- [Finding Broken Promises in Asynchronous JavaScript Programs (2018, OOPSLA)](https://dl.acm.org/doi/10.1145/3276532)
+- [Static Analysis for Asynchronous JavaScript Programs (2019, ECOOP)](https://drops.dagstuhl.de/entities/document/10.4230/LIPIcs.ECOOP.2019.8)
+
+### Animation
+
+Here are the kinds of code above, ordered by the cognitive load each one adds:
+
+| Kind of code | Added cognitive load |
+| --- | --- |
+| Simple React code | State and state transitions |
+| Complex JSX | Spatial relationships |
+| Lots of state | Dependencies between states (relational) |
+| Async code | Temporal relationships |
+| Animation code | Temporal + spatial + concurrency |
+
+{/* TODO Turn the table above into an illustration */}
