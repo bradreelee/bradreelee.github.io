@@ -29,7 +29,7 @@ export const profiles = {
     role: 'Full-stack Engineer',
     headline: 'I use AI to expand what I can build, backed by the technical expertise to stand behind the results.',
     about: [
-      'I studied Computer Science at RWTH Aachen University and joined LG CNS in 2022, working across full-stack web and mobile development. I currently work as a React Native engineer on BankX, a new digital bank being built in Thailand.',
+      'I studied Computer Science at RWTH Aachen University and joined LG CNS in 2022, working across full-stack web and mobile development. I currently work as a React Native engineer on BankX, a new internet bank being built in Thailand.',
       'I also lead engineering for Amoring, a dating app that I rebuilt independently in 40 days. Building and operating a product firsthand has drawn me toward taking ownership of not only technical decisions but also product direction and outcomes.',
       'I value understanding how technology works and solving problems at their root. Even as AI takes over code generation, I believe engineers must have the technical expertise to stand behind the software they ship. I aspire to be a product engineer who contributes to both engineering and product decisions.',
     ],
