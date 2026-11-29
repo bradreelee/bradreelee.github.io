@@ -348,11 +348,71 @@ React's render frames follow one another as discrete steps. The formula <Formula
 
 The UI thread, where native components are drawn, is also a sequence of discrete states, but when it runs animation code it is at least more continuous than React's render frames.
 
-The two threads each provide their own state for driving the UI, `useState` and `useSharedValue`, and the two are never updated in the same frame. So when you work on a complex animation, you have to decide which frame is the single source of truth. In my experience, making the UI thread the SSoT was easier.
+The two threads each provide their own state for driving the UI, `useState` and `useSharedValue`, and the two are never updated in the same frame. So when you work on a complex animation, you have to decide which thread's state is the single source of truth. In my experience, making the UI thread the SSoT was easier.
 
 <div class="not-prose my-8 rounded-xl border-2 border-dashed border-stone-300 px-4 py-10 text-center text-sm font-medium text-stone-500 dark:border-stone-700 dark:text-stone-400">TODO Link the reorderable post once it is written, or put a reorderable video below (include both the circle drag video and the reorderable video)</div>
 
 <figure>
   <video src="/videos/blog/animation-readability/drag-source-of-truth.mp4" autoplay muted loop playsinline class="mx-auto w-full max-w-72 rounded-lg border border-stone-200 dark:border-stone-800" aria-label="Dragging a circle: the orange tag placed from React state lags behind, while the blue tag placed from the shared value stays attached to the circle"></video>
-  <figcaption>The orange tag, placed from a copy of the finger position in React state, falls behind. The blue tag reads the shared value directly and moves in the same frame as the circle. In the second half the JS thread is kept busy.</figcaption>
+  <figcaption>The orange tag is positioned from a React state value, and the blue tag from a shared value. Both values are updated when the pan gesture is recognized, but they reach the screen at different times. It shows how hard it is to keep the two threads in sync.</figcaption>
 </figure>
+
+<Collapsible summary="DragTags.jsx">
+
+```jsx
+function DragTags() {
+  const x = useSharedValue(0);
+  const y = useSharedValue(0);
+  const startX = useSharedValue(0);
+  const startY = useSharedValue(0);
+  const [reactPos, setReactPos] = useState({ x: 0, y: 0 });
+
+  const pan = Gesture.Pan()
+    .onBegin(() => {
+      startX.value = x.value;
+      startY.value = y.value;
+    })
+    .onUpdate((e) => {
+      x.value = startX.value + e.translationX;
+      y.value = startY.value + e.translationY;
+    })
+    .onFinalize(() => {
+      x.value = withSpring(0);
+      y.value = withSpring(0);
+    });
+
+  // Copies the shared value to the JS thread whenever it changes, including the spring back after release.
+  useAnimatedReaction(
+    () => ({ x: x.value, y: y.value }),
+    (pos) => {
+      scheduleOnRN(setReactPos, pos);
+    },
+  );
+
+  const ballStyle = useAnimatedStyle(() => ({
+    transform: [{ translateX: x.value }, { translateY: y.value }],
+  }));
+
+  // Blue tag: placed from the shared value.
+  const uiTagStyle = useAnimatedStyle(() => ({
+    transform: [{ translateX: x.value }, { translateY: y.value }],
+  }));
+
+  // Orange tag: placed from React state.
+  const reactTagStyle = {
+    transform: [{ translateX: reactPos.x }, { translateY: reactPos.y }],
+  };
+
+  return (
+    <View>
+      <Animated.View style={[styles.reactTag, reactTagStyle]} />
+      <Animated.View style={[styles.uiTag, uiTagStyle]} />
+      <GestureDetector gesture={pan}>
+        <Animated.View style={[styles.ball, ballStyle]} />
+      </GestureDetector>
+    </View>
+  );
+}
+```
+
+</Collapsible>
