@@ -10,6 +10,7 @@ draft: false
 import Formula from '../../../components/Formula.astro';
 import Demo from '../../../components/Demo.astro';
 import Collapsible from '../../../components/Collapsible.astro';
+import JumpToSection from '../../../components/JumpToSection.astro';
 import SimpleAnimations from '../../../components/demos/SimpleAnimations.tsx';
 import Counter from '../../../components/demos/Counter.tsx';
 import ProductCard from '../../../components/demos/ProductCard.tsx';
@@ -21,7 +22,7 @@ import { ProductListWithEffects, ProductListDerived } from '../../../components/
 
 이 글은 그러한 과정에서 얻은 경험 중 하나인 *이해하기 쉬운 애니메이션 코드를 작성하고 유지보수성을 높이는 접근*에 대해 다룹니다.
 
-<figure class="not-prose my-8">
+<figure id="kasv-demo-videos" class="not-prose my-8 scroll-mt-6">
   <div class="grid gap-6 sm:grid-cols-3 sm:gap-3">
     <figure class="m-0">
       <video src="/videos/blog/animation-readability/keyboard-reopen.mp4" autoplay muted loop playsinline class="mx-auto w-full max-w-60 rounded-lg border border-stone-200 dark:border-stone-800" aria-label="키보드를 닫았다가 같은 필드를 다시 눌렀을 때"></video>
@@ -454,7 +455,7 @@ function DragTags() {
 
 Keyboard Aware ScrollView(이하 KASV)란 키보드가 인풋 필드를 가리지 않도록 화면을 필요한 만큼 스크롤해 주는 기능을 말합니다.
 
-<div class="not-prose my-8 rounded-xl border-2 border-dashed border-stone-300 px-4 py-10 text-center text-sm font-medium text-stone-500 dark:border-stone-700 dark:text-stone-400">TODO QA 영상 3개 삽입</div>
+<JumpToSection target="kasv-demo-videos" label="글 맨 위의 영상 3개 보기" backLabel="읽던 곳으로 돌아가기" />
 
 이 문제가 까다로운 이유는 "특정 인풋 필드가 포커스되었을 때 스크롤을 할지 말지"라는 결정을 내리기 위해 고려해야 하는 인풋이 많고, 결정을 내린 후 실제로 스크롤하는 동작이 가변적인 상태를 포함하는데, 이때 또 다른 인풋이 주어질 수 있기 때문입니다. 대표적인 인풋으로는 키보드의 상태와 포커스된 인풋 필드를 고려해야 합니다. 키보드의 상태만 하더라도 키보드가 열려 있는지 닫혀 있는지와 같은 멈춘 상태도 있고, 열리는 중인지 닫히는 중인지와 같은 가변적인 상태도 있습니다. 가변적인 상태가 변하는 도중에 다른 인풋인 "포커스된 인풋 필드"가 바뀔 수도 있습니다. 생각만 해도 경우의 수가 너무 많고 복잡합니다.
 

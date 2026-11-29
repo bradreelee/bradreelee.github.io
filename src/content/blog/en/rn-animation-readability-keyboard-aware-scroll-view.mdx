@@ -10,6 +10,7 @@ draft: false
 import Formula from '../../../components/Formula.astro';
 import Demo from '../../../components/Demo.astro';
 import Collapsible from '../../../components/Collapsible.astro';
+import JumpToSection from '../../../components/JumpToSection.astro';
 import SimpleAnimations from '../../../components/demos/SimpleAnimations.tsx';
 import Counter from '../../../components/demos/Counter.tsx';
 import ProductCard from '../../../components/demos/ProductCard.tsx';
@@ -21,7 +22,7 @@ I joined the [BankX internet bank project in Thailand](/en/projects/bankx/) as a
 
 This post covers one lesson from that work: *an approach to writing animation code that is easy to understand and maintain.*
 
-<figure class="not-prose my-8">
+<figure id="kasv-demo-videos" class="not-prose my-8 scroll-mt-6">
   <div class="grid gap-6 sm:grid-cols-3 sm:gap-3">
     <figure class="m-0">
       <video src="/videos/blog/animation-readability/keyboard-reopen.mp4" autoplay muted loop playsinline class="mx-auto w-full max-w-60 rounded-lg border border-stone-200 dark:border-stone-800" aria-label="Reopening the keyboard on the same field"></video>
@@ -452,7 +453,7 @@ To make this more concrete, let's take a Keyboard Aware ScrollView as an example
 
 A Keyboard Aware ScrollView (KASV from here on) scrolls the screen just enough that the keyboard does not cover the input field.
 
-<div class="not-prose my-8 rounded-xl border-2 border-dashed border-stone-300 px-4 py-10 text-center text-sm font-medium text-stone-500 dark:border-stone-700 dark:text-stone-400">TODO Insert the three QA videos</div>
+<JumpToSection target="kasv-demo-videos" label="See the three videos at the top" backLabel="Back to where you were" />
 
 This problem is tricky because deciding "should we scroll when this input field gets focus?" depends on many inputs, the scroll that follows the decision involves changing state, and another input can arrive while that is happening. The main inputs are the keyboard's state and the focused input field. The keyboard alone has resting states, such as open or closed, and changing states, such as opening or closing. And while one of those changes is in progress, the other input, the focused input field, can change too. Just thinking about it, there are too many cases and it gets complicated.
 

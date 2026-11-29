@@ -1,0 +1,77 @@
+---
+// A button that scrolls to an earlier part of the post, plus a floating
+// button that brings the reader back to where they were reading.
+interface Props {
+  /** id of the element to scroll to. */
+  target: string;
+  label: string;
+  backLabel: string;
+}
+const { target, label, backLabel } = Astro.props;
+---
+
+<div class="not-prose my-8 flex justify-center" data-jump>
+  <button
+    type="button"
+    data-jump-to={target}
+    class="inline-flex items-center gap-2 rounded-lg border border-stone-300 bg-white px-4 py-2 text-sm font-medium text-stone-700 transition hover:bg-stone-100 dark:border-stone-700 dark:bg-stone-900 dark:text-stone-200 dark:hover:bg-stone-800"
+  >
+    <span aria-hidden="true">↑</span>
+    {label}
+  </button>
+  <button
+    type="button"
+    data-jump-back
+    class="fixed bottom-6 left-1/2 z-50 hidden -translate-x-1/2 items-center gap-2 rounded-full bg-stone-900 px-4 py-2 text-sm font-medium text-white shadow-lg transition hover:bg-stone-700 dark:bg-stone-100 dark:text-stone-900 dark:hover:bg-stone-300"
+  >
+    <span aria-hidden="true">↓</span>
+    {backLabel}
+  </button>
+</div>
+
+<script>
+  const smooth = () =>
+    window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth';
+
+  for (const root of document.querySelectorAll<HTMLElement>('[data-jump]')) {
+    const jump = root.querySelector<HTMLButtonElement>('[data-jump-to]');
+    const back = root.querySelector<HTMLButtonElement>('[data-jump-back]');
+    if (!jump || !back) continue;
+
+    let savedY: number | null = null;
+    let leftSavedSpot = false;
+
+    const hideBack = () => {
+      savedY = null;
+      back.classList.add('hidden');
+      back.classList.remove('inline-flex');
+    };
+
+    jump.addEventListener('click', () => {
+      const target = document.getElementById(jump.dataset.jumpTo ?? '');
+      if (!target) return;
+      savedY = window.scrollY;
+      leftSavedSpot = false;
+      target.scrollIntoView({ behavior: smooth(), block: 'start' });
+      back.classList.remove('hidden');
+      back.classList.add('inline-flex');
+    });
+
+    back.addEventListener('click', () => {
+      if (savedY !== null) window.scrollTo({ top: savedY, behavior: smooth() });
+      hideBack();
+    });
+
+    // Once the reader scrolls back to the spot on their own, the button is no longer needed.
+    window.addEventListener(
+      'scroll',
+      () => {
+        if (savedY === null) return;
+        const away = Math.abs(window.scrollY - savedY) > 300;
+        if (away) leftSavedSpot = true;
+        else if (leftSavedSpot) hideBack();
+      },
+      { passive: true },
+    );
+  }
+</script>
