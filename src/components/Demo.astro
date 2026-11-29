@@ -7,7 +7,7 @@ interface Props {
 const { label = 'Preview' } = Astro.props;
 ---
 
-<figure class="not-prose my-8 overflow-hidden rounded-xl border border-stone-200 dark:border-stone-800">
+<figure class="not-prose relative my-8 overflow-hidden rounded-xl border border-stone-200 dark:border-stone-800">
   <figcaption class="border-b border-stone-200 bg-stone-50 px-4 py-2 text-xs font-medium text-stone-500 dark:border-stone-800 dark:bg-stone-900 dark:text-stone-400">
     {label}
   </figcaption>

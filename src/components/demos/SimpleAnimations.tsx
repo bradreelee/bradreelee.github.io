@@ -72,20 +72,21 @@ export default function SimpleAnimations({ labels = { pause: 'Pause', play: 'Pla
   }, []);
 
   return (
-    <div className="flex flex-col items-center gap-4">
+    <>
       <div className="flex flex-wrap items-start justify-center gap-6">
         <Expandable playing={playing} />
         <Swipeable playing={playing} />
       </div>
+      {/* Sits in the right end of the Demo box's label row (Demo's <figure> is `relative`). */}
       <button
         type="button"
         onClick={() => setPlaying((v) => !v)}
         aria-pressed={!playing}
-        className="flex items-center gap-1.5 rounded-full border border-gray-300 bg-white px-3 py-1 text-xs font-medium text-gray-700 hover:bg-gray-50"
+        className="absolute right-3 top-[5px] flex items-center gap-1 rounded-full border border-stone-300 bg-white px-2.5 py-0.5 text-xs font-medium text-stone-600 hover:bg-stone-100 dark:border-stone-700 dark:bg-stone-800 dark:text-stone-300 dark:hover:bg-stone-700"
       >
-        {playing ? <Pause size={14} /> : <Play size={14} />}
+        {playing ? <Pause size={12} /> : <Play size={12} />}
         {playing ? labels.pause : labels.play}
       </button>
-    </div>
+    </>
   );
 }
