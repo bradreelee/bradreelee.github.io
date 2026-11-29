@@ -585,3 +585,17 @@ function NaiveKeyboardAwareScrollView({ children, bottomOffset = 24 }) {
 </Callout>
 
 </Collapsible>
+
+### 상태의 추상화
+
+사람의 머리로 따라가기엔 상태값들이 너무 파편화되어 있습니다. 각 상태값이 무엇을 하는지, 언제 어떤 것이 바뀌는지 구분되어 있지 않으니 파악하기 힘듭니다. 문제를 조금 더 단순화하면 다음과 같이 도식화할 수 있습니다.
+
+<Formula block tex="(\mathit{State}_{n+1},\ \mathit{Effects}) = f(\mathit{State}_n,\ \mathit{Event},\ \mathit{Environment})" />
+
+<figure>
+  <img src="/images/blog/animation-readability/reducer-flow.webp" alt="Current State, Event, Environment가 Pure Reducer로 들어가고, Pure Reducer가 Next State와 Effects를 내보내는 도식. Next State는 Shared Value(스페이서 레이아웃)로, Effects는 Effect Interpreter(scrollTo, wait)로 이어진다." loading="lazy" decoding="async" />
+</figure>
+
+결국 이전 상태 <Formula tex="\mathit{State}_n" />에서 환경의 변화(예: 키보드 등장, 인풋 포커스)라는 인풋을 기반으로 다음 상태 <Formula tex="\mathit{State}_{n+1}" />을 계산하면 됩니다.
+
+이는 리듀서의 형태를 띠는 *이벤트 기반 상태 머신*으로 모델링할 수 있습니다.

@@ -583,3 +583,17 @@ function NaiveKeyboardAwareScrollView({ children, bottomOffset = 24 }) {
 </Callout>
 
 </Collapsible>
+
+### Abstracting the state
+
+The state values are too fragmented for a human to follow. Nothing separates what each value does or when it changes, so the whole is hard to grasp. Simplified a little, the problem can be drawn like this.
+
+<Formula block tex="(\mathit{State}_{n+1},\ \mathit{Effects}) = f(\mathit{State}_n,\ \mathit{Event},\ \mathit{Environment})" />
+
+<figure>
+  <img src="/images/blog/animation-readability/reducer-flow.webp" alt="Diagram in which Current State, Event and Environment go into a Pure Reducer, which outputs a Next State and Effects. Next State feeds a shared value (spacer layout); Effects go to an effect interpreter (scrollTo, wait)." loading="lazy" decoding="async" />
+</figure>
+
+In the end, all we need is to compute the next state <Formula tex="\mathit{State}_{n+1}" /> from the previous state <Formula tex="\mathit{State}_n" />, given an input that describes a change in the environment (for example, the keyboard appearing or an input gaining focus).
+
+This can be modeled as an *event-driven state machine* in the shape of a reducer.
