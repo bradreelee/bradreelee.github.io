@@ -1,6 +1,9 @@
+import { useState } from 'react';
 import { ArrowUpRight, Heart, ShoppingBag, Star } from 'lucide-react';
 
 export default function ProductCard() {
+  const [liked, setLiked] = useState(false);
+
   return (
     <article className="flex w-full max-w-sm flex-col overflow-hidden rounded-2xl border border-gray-200 bg-white">
       <div className="relative aspect-[4/3] overflow-hidden bg-gray-100">
@@ -12,8 +15,17 @@ export default function ProductCard() {
         <span className="absolute left-3 top-3 rounded-md bg-black px-2 py-1 text-xs text-white">
           BEST SELLER
         </span>
-        <button className="absolute right-3 top-3 flex h-9 w-9 items-center justify-center rounded-full bg-white/90 shadow-sm">
-          <Heart size={18} />
+        <button
+          type="button"
+          aria-label={liked ? 'Remove from wishlist' : 'Add to wishlist'}
+          aria-pressed={liked}
+          onClick={() => setLiked((v) => !v)}
+          className="absolute right-3 top-3 flex h-9 w-9 items-center justify-center rounded-full bg-white/90 shadow-sm transition-transform active:scale-90"
+        >
+          <Heart
+            size={18}
+            className={liked ? 'fill-red-500 text-red-500' : 'text-gray-900'}
+          />
         </button>
       </div>
 
