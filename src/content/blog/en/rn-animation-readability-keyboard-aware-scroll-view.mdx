@@ -440,3 +440,142 @@ Whether it is a backend, a frontend or a CLI, the features users touch have to h
 On top of that, reading the code alone does not tell you how the logic will play out. Formulas such as damping and stiffness take shape as functions, and picturing them in your head instead of in a running app is hard.
 
 Unit tests only guarantee that the numbers are calculated correctly, not that the result looks right, and that also makes animation code harder to maintain.
+
+## So how can we improve it?
+
+As explained above, animation code is *essentially complex*, so it is harder to simplify than *accidental complexity*, which can be fixed easily by removing anti-patterns and the like.
+
+To make this more concrete, let's take a Keyboard Aware ScrollView as an example.
+
+A Keyboard Aware ScrollView (KASV from here on) scrolls the screen just enough that the keyboard does not cover the input field.
+
+<div class="not-prose my-8 rounded-xl border-2 border-dashed border-stone-300 px-4 py-10 text-center text-sm font-medium text-stone-500 dark:border-stone-700 dark:text-stone-400">TODO Insert the three QA videos</div>
+
+This problem is tricky because deciding "should we scroll when this input field gets focus?" depends on many inputs, the scroll that follows the decision involves changing state, and another input can arrive while that is happening. The main inputs are the keyboard's state and the focused input field. The keyboard alone has resting states, such as open or closed, and changing states, such as opening or closing. And while one of those changes is in progress, the other input, the focused input field, can change too. Just thinking about it, there are too many cases and it gets complicated.
+
+<Collapsible summary="NaiveKeyboardAwareScrollView.tsx">
+
+```tsx
+function NaiveKeyboardAwareScrollView({ children, bottomOffset = 24 }) {
+  const { height: windowHeight } = useWindowDimensions();
+  const scrollRef = useAnimatedRef<Animated.ScrollView>();
+  const scrollY = useScrollOffset(scrollRef);
+  const { input } = useReanimatedFocusedInput();
+  const { height: keyboardHeight } = useReanimatedKeyboardAnimation();
+
+  // The spacer height drives layout, so it lives in React state
+  const [spacerHeight, setSpacerHeight] = useState(0);
+  const viewportHeight = useSharedValue(0);
+  const contentHeight = useSharedValue(0);
+
+  // Flags to remember what situation we are in
+  const isKeyboardMoving = useSharedValue(false);
+  const targetKeyboardHeight = useSharedValue(0);
+  const scrollYBeforeKeyboard = useSharedValue(0);
+  const lastFocusedTarget = useSharedValue(-1);
+  const pendingScrollY = useSharedValue<number | null>(null);
+  const waitingForSpacer = useSharedValue(false);
+
+  const scrollToFocused = (keyboardH: number, animated: boolean) => {
+    'worklet';
+    const field = input.value?.layout;
+    if (!field) return;
+    const overlap =
+      field.absoluteY + field.height + bottomOffset - (windowHeight - keyboardH);
+    if (overlap <= 0) return;
+
+    const target = scrollYBeforeKeyboard.value + overlap;
+    const maxScroll = contentHeight.value - viewportHeight.value;
+    if (target > maxScroll) {
+      // The content is too short to scroll that far. Grow the spacer and try again later.
+      pendingScrollY.value = target;
+      waitingForSpacer.value = true;
+      // Which render does this spacerHeight inside the worklet come from?
+      scheduleOnRN(setSpacerHeight, spacerHeight + target - maxScroll);
+      return;
+    }
+    scrollTo(scrollRef, 0, target, animated);
+  };
+
+  useKeyboardHandler(
+    {
+      onStart: (e) => {
+        'worklet';
+        isKeyboardMoving.value = true;
+        targetKeyboardHeight.value = e.height;
+        if (e.height > 0 && keyboardHeight.value === 0) {
+          scrollYBeforeKeyboard.value = scrollY.value; // remember where we were before it opened
+        }
+      },
+      onMove: (e) => {
+        'worklet';
+        if (waitingForSpacer.value) return; // skip while waiting for the spacer?
+        scrollToFocused(e.height, false);
+      },
+      onEnd: (e) => {
+        'worklet';
+        isKeyboardMoving.value = false;
+        if (e.height === 0) {
+          scheduleOnRN(setSpacerHeight, 0);
+          pendingScrollY.value = null;
+          waitingForSpacer.value = false; // forget this line and it never scrolls again
+        }
+      },
+    },
+    [],
+  );
+
+  // When the focused input changes
+  useAnimatedReaction(
+    () => input.value?.target,
+    (target, previous) => {
+      if (target === undefined || target === previous) return;
+      lastFocusedTarget.value = target;
+      // If the keyboard is moving, onMove will take care of it... right?
+      if (isKeyboardMoving.value) return;
+      if (targetKeyboardHeight.value > 0) {
+        // The keyboard is already open, but input.value may still hold the old position, so wait a frame.
+        scheduleOnRN(() =>
+          requestAnimationFrame(() =>
+            scheduleOnUI(() => {
+              'worklet';
+              if (lastFocusedTarget.value !== target) return; // give up if focus moved again in the meantime
+              scrollYBeforeKeyboard.value = scrollY.value;
+              scrollToFocused(targetKeyboardHeight.value, true);
+            }),
+          ),
+        );
+      }
+    },
+  );
+
+  // Run the deferred scroll once the spacer has laid out
+  const handleSpacerLayout = () => {
+    if (!waitingForSpacer.value) return;
+    // contentHeight may not have caught up yet, so one more frame...
+    requestAnimationFrame(() => {
+      waitingForSpacer.value = false;
+      const y = pendingScrollY.value;
+      if (y !== null) {
+        scheduleOnUI(() => {
+          'worklet';
+          scrollTo(scrollRef, 0, y, true);
+        });
+      }
+    });
+  };
+
+  return (
+    <Animated.ScrollView
+      ref={scrollRef}
+      onLayout={(e) => (viewportHeight.value = e.nativeEvent.layout.height)}
+      onContentSizeChange={(_, h) => (contentHeight.value = h)}
+    >
+      {children}
+      <View style={{ height: spacerHeight }} onLayout={handleSpacerLayout} />
+    </Animated.ScrollView>
+  );
+}
+```
+
+</Collapsible>
