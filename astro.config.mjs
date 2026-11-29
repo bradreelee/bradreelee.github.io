@@ -12,6 +12,11 @@ import mdx from '@astrojs/mdx';
 // https://astro.build/config
 export default defineConfig({
   site: 'https://bradreelee.github.io',
+  // Old post URLs that have since been renamed.
+  redirects: {
+    '/blog/rn-animation-readability-input-aware-scroll-view': '/blog/rn-animation-readability-keyboard-aware-scroll-view',
+    '/en/blog/rn-animation-readability-input-aware-scroll-view': '/en/blog/rn-animation-readability-keyboard-aware-scroll-view',
+  },
 
   vite: {
     plugins: [tailwindcss()]
