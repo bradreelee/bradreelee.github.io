@@ -416,3 +416,16 @@ function DragTags() {
 </Collapsible>
 
 웹에서는 JS와 화면 그리기가 같은 메인 스레드를 쓰기 때문에, React는 렌더링 작업을 잘게 나눠 메인 스레드를 오래 막지 않는 방향으로 발전했고, 애니메이션은 CSS transform처럼 브라우저 compositor에 맡기는 방식이 주로 쓰입니다. 반면 React Native는 처음부터 JS 스레드와 UI 스레드가 분리되어 있어서 애니메이션을 통째로 UI 스레드에서 실행하는 방향을 택했고, 두 스레드의 상태를 맞춰야 하는 문제는 이 선택에서 생기는 차이이기도 합니다.
+
+### 부가적인 요소들
+
+백엔드든, 프론트엔드든, CLI든 사용자가 접하는 기능들은 개발자가 고려하지 못한 수많은 예외 케이스들을 처리해야 합니다. 사용자가 생각지도 못한 곳을 생각지도 못한 빈도로 클릭하여 의도한 제스처가 예상치 못하게 끊기는 경우도 많습니다.
+
+<figure>
+  <video src="/videos/blog/animation-readability/draglist-offscreen-drag.mp4" autoplay muted loop playsinline class="mx-auto w-full max-w-72 rounded-lg border border-stone-200 dark:border-stone-800" aria-label="react-native-draglist에서 Item 2를 길게 눌러 아래로 끌다가 화면 밖에서 손을 떼자, Item 6이 Item 7 뒤에 가려지고 아이템 사이에 빈 공간이 생기는 화면"></video>
+  <figcaption>react-native-draglist에서 아이템을 드래그하다가 손가락이 화면 밖으로 벗어나면, 아이템이 서로 겹치고 빈 공간이 생깁니다.</figcaption>
+</figure>
+
+게다가 코드를 읽는 것만으로는 로직이 어떻게 진행될지 알기 어렵습니다. 특히 damping, stiffness 등의 수식은 함수로 형상화되는데, 이걸 실제로 동작하는 앱이 아닌 머릿속으로 상상하는 것은 어렵습니다.
+
+유닛 테스트들이 오로지 수치 계산의 정합성만 보장하고 시각적 정확성은 보장해 주지 못한다는 것도 애니메이션 코드의 유지보수성을 떨어뜨리는 데 기여합니다.
