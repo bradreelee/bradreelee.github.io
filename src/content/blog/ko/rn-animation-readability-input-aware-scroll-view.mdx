@@ -9,6 +9,7 @@ draft: false
 
 import Demo from '../../../components/Demo.astro';
 import Collapsible from '../../../components/Collapsible.astro';
+import SimpleAnimations from '../../../components/demos/SimpleAnimations.tsx';
 import Counter from '../../../components/demos/Counter.tsx';
 import ProductCard from '../../../components/demos/ProductCard.tsx';
 import { ProductListWithEffects, ProductListDerived } from '../../../components/demos/ProductList.tsx';
@@ -304,3 +305,23 @@ React 공식 문서에서도 이러한 패턴을 명시적으로 다루고 있�
 | 애니메이션 코드 | 시간적 관계 + 공간적 관계 + 동시성 |
 
 {/* TODO 위 테이블은 삽화로 */}
+
+애니메이션 코드를 이해하기 위해선 다양한 컨텍스트를 한 번에 이해해야 합니다. 인간의 작업 기억 용량은 평균 약 4개의 정보 단위로 제한된다고 하는데([The Magical Number 4 (2001)](https://pubmed.ncbi.nlm.nih.gov/11515286/)), 이해해야 할 컨텍스트가 이미 4개라면 그 안에 담긴 수많은 정보까지 포함했을 때 인간의 작업 기억 용량을 아득히 넘어 버립니다.
+
+물론 expandable처럼 단순히 여닫은 여부에 따라 화살표를 돌리거나, swipeable과 같은 비교적 단순한 애니메이션은 그래도 이해하기 쉽습니다.
+
+<Demo label="실제 화면">
+  <SimpleAnimations client:visible />
+</Demo>
+
+하지만 애니메이션 시간에 따라 레이아웃이 변하며, 리액트가 구동되는 JS 스레드와 실제 애니메이션 로직이 실행되는 UI 스레드([Reanimated](https://docs.swmansion.com/react-native-reanimated/) 기준)를 동시에 고려한다면, 이미 이해하기 어려운 코드가 되기에 충분한 복잡성을 갖게 됩니다.
+
+<div class="not-prose my-6 text-center font-serif text-lg italic text-stone-800 dark:text-stone-200">UI(t) = f(state, animationValues(t))</div>
+
+<figure>
+  <img src="/images/blog/animation-readability/working-memory.webp" alt="Working Memory를 중심으로 React State, Shared Value, Layout, Gesture, Thread, Timing이 연결된 그림" loading="lazy" decoding="async" />
+  <figcaption>애니메이션 코드를 이해하기 위해 고려해야 하는 정보의 예시</figcaption>
+</figure>
+
+코드의 길이가 문제가 아니라 코드를 이해하기 위한 차원의 개수가 늘어나는 것이죠.
+

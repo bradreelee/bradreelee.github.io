@@ -9,6 +9,7 @@ draft: false
 
 import Demo from '../../../components/Demo.astro';
 import Collapsible from '../../../components/Collapsible.astro';
+import SimpleAnimations from '../../../components/demos/SimpleAnimations.tsx';
 import Counter from '../../../components/demos/Counter.tsx';
 import ProductCard from '../../../components/demos/ProductCard.tsx';
 import { ProductListWithEffects, ProductListDerived } from '../../../components/demos/ProductList.tsx';
@@ -304,3 +305,23 @@ Here are the kinds of code above, ordered by the cognitive load each one adds:
 | Animation code | Temporal + spatial + concurrency |
 
 {/* TODO Turn the table above into an illustration */}
+
+To understand animation code you have to hold many contexts at once. Human working memory is said to be limited to about four chunks of information on average ([The Magical Number 4 (2001)](https://pubmed.ncbi.nlm.nih.gov/11515286/)). If there are already four contexts to understand, adding all the information inside each of them goes far beyond what working memory can hold.
+
+Of course, relatively simple animations, like an expandable that rotates an arrow depending on whether it is open, or a swipeable, are still easy to understand.
+
+<Demo label="Live preview">
+  <SimpleAnimations client:visible />
+</Demo>
+
+But once the layout changes over the course of an animation, and you have to consider both the JS thread that runs React and the UI thread that runs the actual animation logic (as in [Reanimated](https://docs.swmansion.com/react-native-reanimated/)), the code is already complex enough to be hard to understand.
+
+<div class="not-prose my-6 text-center font-serif text-lg italic text-stone-800 dark:text-stone-200">UI(t) = f(state, animationValues(t))</div>
+
+<figure>
+  <img src="/images/blog/animation-readability/working-memory.webp" alt="Diagram of Working Memory connected to React State, Shared Value, Layout, Gesture, Thread and Timing" loading="lazy" decoding="async" />
+  <figcaption>Examples of what you need to keep in mind to understand animation code</figcaption>
+</figure>
+
+The problem is not the length of the code, but the growing number of dimensions you need to understand it.
+
