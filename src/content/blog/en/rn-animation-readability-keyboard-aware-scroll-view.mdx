@@ -348,7 +348,7 @@ React's render frames follow one another as discrete steps. The formula <Formula
 
 The UI thread, where native components are drawn, is also a sequence of discrete states, but when it runs animation code it is at least more continuous than React's render frames.
 
-The two threads each provide their own state for driving the UI, `useState` and `useSharedValue`, and the two are never updated in the same frame. So when you work on a complex animation, you have to decide which thread's state is the single source of truth. In my experience, making the UI thread the SSoT was easier.
+The two threads each provide their own state for driving the UI, `useState` and `useSharedValue`, and the two are never updated in the same frame. So when you work on a complex animation, you have to decide which thread's state is the single source of truth. If two threads each hold a copy of one value, the logic that changes it is split across two places, and every fix on one side needs a matching fix on the other, so cohesion drops. In my experience, making the UI thread the SSoT was easier.
 
 <div class="not-prose my-8 rounded-xl border-2 border-dashed border-stone-300 px-4 py-10 text-center text-sm font-medium text-stone-500 dark:border-stone-700 dark:text-stone-400">TODO Link the reorderable post once it is written, or put a reorderable video below (include both the circle drag video and the reorderable video)</div>
 
