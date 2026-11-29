@@ -282,7 +282,8 @@ This is called *accidental complexity.*
 The opposite of accidental complexity is *essential complexity*, and asynchronous code is the classic example. API calls are usually asynchronous, and on a nondeterministic network the order of requests does not have to match the order of responses. That is part of the essential complexity of async work.
 
 <figure>
-  <img src="/images/blog/animation-readability/async-race.webp" alt="Diagram showing synchronous code running A1–A3 then B1–B3 in order, while asynchronous code can interleave the steps of A and B in several orders" loading="lazy" decoding="async" />
+  <img src="/images/blog/animation-readability/en/async-race.webp" alt="Diagram showing synchronous code running A1–A3 then B1–B3 in order, while asynchronous code can interleave the steps of A and B in several orders" loading="lazy" decoding="async" />
+  <figcaption>Synchronous code runs in a predictable order, but asynchronous code only keeps the order within each task, so steps from different tasks can interleave in many ways.</figcaption>
 </figure>
 
 Even though JavaScript's event loop runs on a single thread, this logical interleaving can always happen. There are even papers on why async code needs care:
