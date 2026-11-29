@@ -350,6 +350,9 @@ React 공식 문서에서도 이러한 패턴을 명시적으로 다루고 있�
 
 네이티브 컴포넌트가 그려지는 UI 스레드도 마찬가지로 분절된 상태의 연속이지만, 애니메이션 코드를 구동한다면 적어도 리액트 render frame보다는 연속적입니다.
 
+두 스레드가 UI를 조작하기 위해 제공하는 각각의 상태, `useState`와 `useSharedValue`는 같은 프레임 안에서 업데이트되지 않습니다. 그래서 복잡한 애니메이션을 다룰 때에는 어떤 프레임을 Single Source of Truth로 삼을지 정해야 합니다. 경험상 UI 스레드를 SSoT로 정하는 것이 더 용이했습니다.
+
+<div class="not-prose my-8 rounded-xl border-2 border-dashed border-stone-300 px-4 py-10 text-center text-sm font-medium text-stone-500 dark:border-stone-700 dark:text-stone-400">TODO reorderable 글이 작성되면 그 글에 링크를 걸고, 아니면 reorderable 동작 영상을 아래에 넣기 (원 드래그 영상과 reorderable 영상 둘 다 넣기)</div>
 
 <figure>
   <video src="/videos/blog/animation-readability/drag-source-of-truth.mp4" autoplay muted loop playsinline class="mx-auto w-full max-w-72 rounded-lg border border-stone-200 dark:border-stone-800" aria-label="원을 드래그하면 React state로 위치를 정하는 주황 태그는 뒤처지고, shared value로 위치를 정하는 파란 태그는 원에 붙어서 따라오는 화면"></video>
