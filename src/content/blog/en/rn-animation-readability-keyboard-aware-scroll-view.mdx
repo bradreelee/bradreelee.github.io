@@ -580,8 +580,6 @@ function NaiveKeyboardAwareScrollView({ children, bottomOffset = 24 }) {
 
 [react-native-keyboard-controller's KeyboardAwareScrollView](https://github.com/kirillzyusko/react-native-keyboard-controller/blob/main/src/components/KeyboardAwareScrollView/index.tsx) is built the same way. It reads and writes more than 15 shared value flags, such as `keyboardWillAppear` and `pendingSelectionForFocus`, across `onStart`, `onMove`, `onEnd` and `onSelectionChange`, so that it behaves correctly whatever order the events arrive in.
 
-It grows the ScrollView's inset instead of a spacer, though, so it never has to wait for a spacer to lay out.
-
 </Callout>
 
 </Collapsible>
