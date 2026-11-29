@@ -412,3 +412,5 @@ function DragTags() {
 ```
 
 </Collapsible>
+
+On the web, JS and drawing share the same main thread, so React evolved toward splitting rendering work into small pieces that never block the main thread for long, and animations are usually handed to the browser compositor, as with CSS transforms. React Native, on the other hand, had separate JS and UI threads from the start and chose to run animations entirely on the UI thread. The need to keep the two threads' state in sync is partly a result of that choice.
