@@ -1,0 +1,62 @@
+---
+// Links marked with `data-jump` (href="#id") scroll smoothly to an earlier
+// part of the post. After such a jump this floating button brings the
+// reader back to where they were reading. Render it once per page.
+interface Props {
+  label: string;
+}
+const { label } = Astro.props;
+---
+
+<button
+  type="button"
+  data-jump-back
+  class="fixed bottom-6 left-1/2 z-50 hidden -translate-x-1/2 items-center gap-2 rounded-full bg-stone-900 px-4 py-2 text-sm font-medium text-white shadow-lg transition hover:bg-stone-700 dark:bg-stone-100 dark:text-stone-900 dark:hover:bg-stone-300"
+>
+  <span aria-hidden="true">↓</span>
+  {label}
+</button>
+
+<script>
+  const back = document.querySelector<HTMLButtonElement>('[data-jump-back]');
+  const smooth = (): ScrollBehavior =>
+    window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth';
+
+  let savedY: number | null = null;
+  let leftSavedSpot = false;
+
+  const hideBack = () => {
+    savedY = null;
+    back?.classList.add('hidden');
+    back?.classList.remove('inline-flex');
+  };
+
+  for (const link of document.querySelectorAll<HTMLAnchorElement>('a[data-jump]')) {
+    link.addEventListener('click', (event) => {
+      const target = document.getElementById(decodeURIComponent(link.hash.slice(1)));
+      if (!target || !back) return;
+      event.preventDefault();
+      savedY = window.scrollY;
+      leftSavedSpot = false;
+      target.scrollIntoView({ behavior: smooth(), block: 'start' });
+      back.classList.remove('hidden');
+      back.classList.add('inline-flex');
+    });
+  }
+
+  back?.addEventListener('click', () => {
+    if (savedY !== null) window.scrollTo({ top: savedY, behavior: smooth() });
+    hideBack();
+  });
+
+  // Once the reader scrolls back to the spot on their own, the button is no longer needed.
+  window.addEventListener(
+    'scroll',
+    () => {
+      if (savedY === null) return;
+      if (Math.abs(window.scrollY - savedY) > 300) leftSavedSpot = true;
+      else if (leftSavedSpot) hideBack();
+    },
+    { passive: true },
+  );
+</script>

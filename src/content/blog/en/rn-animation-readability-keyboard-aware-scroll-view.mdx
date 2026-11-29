@@ -10,7 +10,7 @@ draft: false
 import Formula from '../../../components/Formula.astro';
 import Demo from '../../../components/Demo.astro';
 import Collapsible from '../../../components/Collapsible.astro';
-import JumpToSection from '../../../components/JumpToSection.astro';
+import JumpBackButton from '../../../components/JumpBackButton.astro';
 import SimpleAnimations from '../../../components/demos/SimpleAnimations.tsx';
 import Counter from '../../../components/demos/Counter.tsx';
 import ProductCard from '../../../components/demos/ProductCard.tsx';
@@ -451,9 +451,9 @@ As explained above, animation code is *essentially complex*, so it is harder to 
 
 To make this more concrete, let's take a Keyboard Aware ScrollView as an example.
 
-A Keyboard Aware ScrollView (KASV from here on) scrolls the screen just enough that the keyboard does not cover the input field.
+A <a href="#kasv-demo-videos" data-jump>Keyboard Aware ScrollView (KASV from here on)</a> scrolls the screen just enough that the keyboard does not cover the input field.
 
-<JumpToSection target="kasv-demo-videos" label="See the three videos at the top" backLabel="Back to where you were" />
+<JumpBackButton label="Back to where you were" />
 
 This problem is tricky because deciding "should we scroll when this input field gets focus?" depends on many inputs, the scroll that follows the decision involves changing state, and another input can arrive while that is happening. The main inputs are the keyboard's state and the focused input field. The keyboard alone has resting states, such as open or closed, and changing states, such as opening or closing. And while one of those changes is in progress, the other input, the focused input field, can change too. Just thinking about it, there are too many cases and it gets complicated.
 
