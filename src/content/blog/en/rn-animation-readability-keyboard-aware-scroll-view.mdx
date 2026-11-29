@@ -375,19 +375,15 @@ function DragTags() {
     .onUpdate((e) => {
       x.value = startX.value + e.translationX;
       y.value = startY.value + e.translationY;
+      // Copies the position to the JS thread.
+      scheduleOnRN(setReactPos, { x: x.value, y: y.value });
     })
     .onFinalize(() => {
       x.value = withSpring(0);
       y.value = withSpring(0);
+      // Tells React only where the spring ends, not the values on the way.
+      scheduleOnRN(setReactPos, { x: 0, y: 0 });
     });
-
-  // Copies the shared value to the JS thread whenever it changes, including the spring back after release.
-  useAnimatedReaction(
-    () => ({ x: x.value, y: y.value }),
-    (pos) => {
-      scheduleOnRN(setReactPos, pos);
-    },
-  );
 
   const ballStyle = useAnimatedStyle(() => ({
     transform: [{ translateX: x.value }, { translateY: y.value }],

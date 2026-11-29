@@ -377,19 +377,15 @@ function DragTags() {
     .onUpdate((e) => {
       x.value = startX.value + e.translationX;
       y.value = startY.value + e.translationY;
+      // JS 스레드로 위치를 복사한다.
+      scheduleOnRN(setReactPos, { x: x.value, y: y.value });
     })
     .onFinalize(() => {
       x.value = withSpring(0);
       y.value = withSpring(0);
+      // spring의 도착점만 React에 알린다. 돌아가는 중간값은 복사하지 않는다.
+      scheduleOnRN(setReactPos, { x: 0, y: 0 });
     });
-
-  // shared value가 바뀔 때마다 JS 스레드로 복사한다. 놓은 뒤 spring으로 돌아가는 값도 함께 복사된다.
-  useAnimatedReaction(
-    () => ({ x: x.value, y: y.value }),
-    (pos) => {
-      scheduleOnRN(setReactPos, pos);
-    },
-  );
 
   const ballStyle = useAnimatedStyle(() => ({
     transform: [{ translateX: x.value }, { translateY: y.value }],
