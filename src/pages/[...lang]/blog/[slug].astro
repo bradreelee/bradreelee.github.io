@@ -46,3 +46,58 @@ const translated = (await slugsIn('blog', otherLang(lang))).has(slug);
     </div>
   </article>
 </Layout>
+
+<script>
+  // Give every post heading a "#" link so a section can be shared by URL,
+  // and make a shared URL land on its heading even inside a closed section.
+  const prose = document.querySelector('article .prose');
+  const headings = prose ? prose.querySelectorAll<HTMLHeadingElement>('h2[id], h3[id], h4[id]') : [];
+
+  for (const heading of headings) {
+    // Headings inside live demos are part of the demo, not the post outline.
+    if (heading.closest('.not-prose')) continue;
+    const link = document.createElement('a');
+    link.href = `#${encodeURIComponent(heading.id)}`;
+    link.className = 'heading-anchor';
+    link.setAttribute('aria-label', heading.textContent ?? '');
+    link.textContent = '#';
+    heading.append(link);
+  }
+
+  function revealHash() {
+    const id = decodeURIComponent(location.hash.slice(1));
+    if (!id) return;
+    const target = document.getElementById(id);
+    if (!target) return;
+    for (let el = target.parentElement; el; el = el.parentElement) {
+      if (el instanceof HTMLDetailsElement) el.open = true;
+    }
+    target.scrollIntoView();
+  }
+
+  revealHash();
+  window.addEventListener('hashchange', revealHash);
+</script>
+
+<style is:global>
+  article .prose :is(h2, h3, h4)[id] {
+    scroll-margin-top: 1.5rem;
+  }
+  .heading-anchor {
+    margin-left: 0.4em;
+    font-weight: 400;
+    color: var(--color-stone-400);
+    text-decoration: none;
+    opacity: 0;
+    transition: opacity 0.15s;
+  }
+  article .prose :is(h2, h3, h4):hover .heading-anchor,
+  .heading-anchor:focus-visible {
+    opacity: 1;
+  }
+  @media (hover: none) {
+    .heading-anchor {
+      opacity: 0.6;
+    }
+  }
+</style>
