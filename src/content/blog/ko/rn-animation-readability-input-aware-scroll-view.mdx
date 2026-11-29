@@ -7,6 +7,7 @@ project: bankx
 draft: false
 ---
 
+import Formula from '../../../components/Formula.astro';
 import Demo from '../../../components/Demo.astro';
 import Collapsible from '../../../components/Collapsible.astro';
 import SimpleAnimations from '../../../components/demos/SimpleAnimations.tsx';
@@ -68,7 +69,7 @@ function Counter() {
 
 </Collapsible>
 
-상태값의 개수가 적고, 상태의 전이가 명시적이며, 분절된 상태의 추적이 상상만으로도 가능합니다. 리액트 공식 문서에서 자주 등장하는 <em>UI = f(state)</em>를 직관적으로 이해하기 좋습니다.
+상태값의 개수가 적고, 상태의 전이가 명시적이며, 분절된 상태의 추적이 상상만으로도 가능합니다. 리액트 공식 문서에서 자주 등장하는 <Formula tex="\mathit{UI} = f(\mathit{state})" />를 직관적으로 이해하기 좋습니다.
 
 ### 레이아웃이 복잡한 JSX
 
@@ -311,12 +312,12 @@ React 공식 문서에서도 이러한 패턴을 명시적으로 다루고 있�
 물론 expandable처럼 단순히 여닫은 여부에 따라 화살표를 돌리거나, swipeable과 같은 비교적 단순한 애니메이션은 그래도 이해하기 쉽습니다.
 
 <Demo label="실제 화면">
-  <SimpleAnimations client:visible />
+  <SimpleAnimations client:visible labels={{ pause: "일시정지", play: "재생" }} />
 </Demo>
 
 하지만 애니메이션 시간에 따라 레이아웃이 변하며, 리액트가 구동되는 JS 스레드와 실제 애니메이션 로직이 실행되는 UI 스레드([Reanimated](https://docs.swmansion.com/react-native-reanimated/) 기준)를 동시에 고려한다면, 이미 이해하기 어려운 코드가 되기에 충분한 복잡성을 갖게 됩니다.
 
-<div class="not-prose my-6 text-center font-serif text-lg italic text-stone-800 dark:text-stone-200">UI(t) = f(state, animationValues(t))</div>
+<Formula block tex="\mathit{UI}(t) = f(\mathit{state},\ \mathit{animationValues}(t))" />
 
 <figure>
   <img src="/images/blog/animation-readability/working-memory.webp" alt="Working Memory를 중심으로 React State, Shared Value, Layout, Gesture, Thread, Timing이 연결된 그림" loading="lazy" decoding="async" />

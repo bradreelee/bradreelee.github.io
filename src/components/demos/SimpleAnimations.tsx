@@ -1,21 +1,21 @@
 import { useEffect, useState } from 'react';
-import { ChevronDown, Trash2 } from 'lucide-react';
+import { ChevronDown, Pause, Play, Trash2 } from 'lucide-react';
 
 // Two "easy" animations from the post. Each one only maps a single boolean to a
 // transform, so they loop on their own to show that the code stays simple.
 
-function useAutoToggle(intervalMs: number) {
+function useAutoToggle(intervalMs: number, playing: boolean) {
   const [on, setOn] = useState(false);
   useEffect(() => {
-    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+    if (!playing) return;
     const id = setInterval(() => setOn((v) => !v), intervalMs);
     return () => clearInterval(id);
-  }, [intervalMs]);
+  }, [intervalMs, playing]);
   return on;
 }
 
-export function Expandable() {
-  const open = useAutoToggle(1600);
+export function Expandable({ playing = true }: { playing?: boolean }) {
+  const open = useAutoToggle(1600, playing);
   return (
     <div className="w-60 overflow-hidden rounded-xl border border-gray-200 bg-white">
       <div className="flex items-center justify-between px-4 py-3 text-sm font-medium">
@@ -40,8 +40,8 @@ export function Expandable() {
   );
 }
 
-export function Swipeable() {
-  const swiped = useAutoToggle(1800);
+export function Swipeable({ playing = true }: { playing?: boolean }) {
+  const swiped = useAutoToggle(1800, playing);
   return (
     <div className="relative w-60 overflow-hidden rounded-xl border border-gray-200 bg-red-500">
       <div className="absolute inset-y-0 right-0 flex w-16 items-center justify-center text-white">
@@ -61,11 +61,31 @@ export function Swipeable() {
   );
 }
 
-export default function SimpleAnimations() {
+type Labels = { pause: string; play: string };
+
+export default function SimpleAnimations({ labels = { pause: 'Pause', play: 'Play' } }: { labels?: Labels }) {
+  const [playing, setPlaying] = useState(true);
+
+  // Respect the OS "reduce motion" setting by starting paused.
+  useEffect(() => {
+    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) setPlaying(false);
+  }, []);
+
   return (
-    <div className="flex flex-wrap items-start justify-center gap-6">
-      <Expandable />
-      <Swipeable />
+    <div className="flex flex-col items-center gap-4">
+      <div className="flex flex-wrap items-start justify-center gap-6">
+        <Expandable playing={playing} />
+        <Swipeable playing={playing} />
+      </div>
+      <button
+        type="button"
+        onClick={() => setPlaying((v) => !v)}
+        aria-pressed={!playing}
+        className="flex items-center gap-1.5 rounded-full border border-gray-300 bg-white px-3 py-1 text-xs font-medium text-gray-700 hover:bg-gray-50"
+      >
+        {playing ? <Pause size={14} /> : <Play size={14} />}
+        {playing ? labels.pause : labels.play}
+      </button>
     </div>
   );
 }

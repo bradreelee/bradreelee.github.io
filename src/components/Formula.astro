@@ -1,0 +1,14 @@
+---
+// Renders a TeX formula with KaTeX at build time, so no math JavaScript ships.
+// Pass the TeX as a string prop: MDX would read raw braces as expressions.
+import katex from 'katex';
+
+interface Props {
+  tex: string;
+  block?: boolean;
+}
+const { tex, block = false } = Astro.props;
+const html = katex.renderToString(tex, { displayMode: block, throwOnError: false });
+---
+
+<Fragment set:html={html} />
