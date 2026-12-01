@@ -604,7 +604,7 @@ Built on a reducer like the one above, this problem can be modeled as an *event-
 
 There are three states.
 
-- `stable`: no scroll is pending. When the keyboard moves and a scroll can happen right away, it scrolls on the spot.
+- `stable`: no scroll is pending. When the keyboard opens and the view is ready to scroll to a position where the keyboard no longer covers the field, it scrolls right away.
 - `awaitingFocusMeasurement`: focus moved to another field while the keyboard was open, and the new field's position is waiting to be re-measured.
 - `awaitingScrollRange`: the scroll target is known, but the content is too short to scroll that far, so it waits for the spacer to grow.
 
