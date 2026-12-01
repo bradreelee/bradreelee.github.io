@@ -757,7 +757,9 @@ function onFocus(
 
 </Collapsible>
 
-**Functional Core, Imperative Shell.** 이 구조는 순수한 판단 로직(Functional Core)과, 그 바깥에서 부수 효과를 다루는 껍질(Imperative Shell)을 나누는 패턴과 같습니다.
+## 개선의 이점
+
+이 구조는 순수한 판단 로직(Functional Core)과, 그 바깥에서 부수 효과를 다루는 껍질(Imperative Shell)을 나누는 *Functional Core, Imperative Shell* 패턴과 같습니다.
 
 <figure>
   <img src="/images/blog/animation-readability/core-shell.webp" alt="키보드, 포커스, 레이아웃 이벤트가 Functional Core인 리듀서로 들어가고, 리듀서가 내보낸 scrollTo, wait, 스페이서 높이를 Imperative Shell이 실행하는 도식" loading="lazy" decoding="async" />
