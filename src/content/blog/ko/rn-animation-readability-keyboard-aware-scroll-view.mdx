@@ -757,38 +757,21 @@ function onFocus(
 
 </Collapsible>
 
-**이펙트 실행기.** 리듀서는 직접 스크롤하지 않고, 스크롤하라는 이펙트만 돌려줍니다. 실제로 `scrollTo`를 부르고 `wait`를 처리하는 일은 훅이 맡습니다. 그래서 리듀서는 기기 없이도 유닛 테스트로 검증할 수 있습니다.
+**스레드 배치.** 리듀서는 키보드 프레임마다 UI 스레드에서 실행됩니다. JS 스레드에서는 레이아웃 콜백과 포커스된 필드를 다시 측정하는 일만 일어나고, 두 스레드는 `scheduleOnUI`와 `scheduleOnRN`으로만 이벤트를 주고받습니다.
 
-<Collapsible summary="use-keyboard-avoiding-scroll.ts (이펙트 실행기)">
+<figure>
+  <img src="/images/blog/animation-readability/threads.webp" alt="JS 스레드에는 React 렌더, 레이아웃 콜백, wait 처리가 있고 UI 스레드에는 키보드와 포커스 이벤트, 리듀서, 이펙트 실행, 스페이서 높이가 있으며 두 스레드가 scheduleOnUI와 scheduleOnRN으로 이벤트를 주고받는 도식" loading="lazy" decoding="async" />
+</figure>
 
-```ts
-const dispatchOnUI = useCallback((event: KeyboardAvoidingEvent) => {
-  'worklet'
+**Functional Core, Imperative Shell.** 이 구조는 순수한 판단 로직(Functional Core)과, 그 바깥에서 부수 효과를 다루는 껍질(Imperative Shell)을 나누는 패턴과 같습니다.
 
-  const result = reduceKeyboardAvoidingScroll(
-    machineState.value,
-    event,
-    { bottomOffset, windowHeight },
-  )
-  machineState.value = result.state
-  for (const effect of result.effects) {
-    runEffectOnUI(effect)
-  }
-}, [bottomOffset, machineState, runEffectOnUI, windowHeight])
+<figure>
+  <img src="/images/blog/animation-readability/core-shell.webp" alt="키보드, 포커스, 레이아웃 이벤트가 Functional Core인 리듀서로 들어가고, 리듀서가 내보낸 scrollTo, wait, 스페이서 높이를 Imperative Shell이 실행하는 도식" loading="lazy" decoding="async" />
+</figure>
 
-const runEffectOnUI = useCallback((effect: KeyboardAvoidingEffect) => {
-  'worklet'
+이렇게 나누면 다음과 같은 점이 좋아집니다.
 
-  switch (effect.type) {
-    case 'scrollTo':
-      scrollTo(scrollViewAnimatedRef, 0, effect.y, effect.shouldAnimate)
-      return
-    case 'wait':
-      // Hop to the JS thread, re-measure if needed, then send a 'resume' event.
-      scheduleOnRN(scheduleWaitOnJS, effect.reason)
-      return
-  }
-}, [scheduleWaitOnJS, scrollViewAnimatedRef])
-```
-
-</Collapsible>
+- **레이어 분리:** 스레드, 타이밍, 네이티브 측정, 스크롤은 모두 Shell에 있습니다. 리듀서 파일에는 import가 하나도 없어서, React Native나 Reanimated를 전혀 알지 못합니다.
+- **응집도:** 언제, 얼마나 스크롤할지에 대한 판단이 리듀서 한 곳에 모입니다. Naive 버전처럼 판단이 여러 콜백과 플래그에 흩어지지 않습니다.
+- **단일 책임과 의존 방향:** Core는 판단만, Shell은 실행만 맡습니다. Shell은 Core에 의존하지만 Core는 Shell에 의존하지 않으므로, Shell을 바꿔도 Core는 그대로입니다.
+- **테스트:** 시간과 스레드에 얽힌 문제를, 시간과 스레드가 없는 순수 함수 테스트로 검증할 수 있습니다. 엣지 케이스 14개를 기기 없이 확인합니다.

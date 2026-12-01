@@ -755,38 +755,21 @@ function onFocus(
 
 </Collapsible>
 
-**The effect runner.** The reducer never scrolls; it only returns an effect that asks for a scroll. The hook calls `scrollTo` and handles `wait`. That is why the reducer can be verified with unit tests, without a device.
+**Where things run.** The reducer runs on the UI thread on every keyboard frame. Only the layout callbacks and re-measuring the focused input happen on the JS thread, and the two threads exchange events only through `scheduleOnUI` and `scheduleOnRN`.
 
-<Collapsible summary="use-keyboard-avoiding-scroll.ts (effect runner)">
+<figure>
+  <img src="/images/blog/animation-readability/threads.webp" alt="The JS thread holds React render, layout callbacks and the wait handler; the UI thread holds keyboard and focus events, the reducer, the effect runner and the spacer height; the threads exchange events through scheduleOnUI and scheduleOnRN" loading="lazy" decoding="async" />
+</figure>
 
-```ts
-const dispatchOnUI = useCallback((event: KeyboardAvoidingEvent) => {
-  'worklet'
+**Functional Core, Imperative Shell.** The structure is the pattern of separating pure decision logic (the functional core) from a shell around it that deals with side effects (the imperative shell).
 
-  const result = reduceKeyboardAvoidingScroll(
-    machineState.value,
-    event,
-    { bottomOffset, windowHeight },
-  )
-  machineState.value = result.state
-  for (const effect of result.effects) {
-    runEffectOnUI(effect)
-  }
-}, [bottomOffset, machineState, runEffectOnUI, windowHeight])
+<figure>
+  <img src="/images/blog/animation-readability/core-shell.webp" alt="Keyboard, focus and layout events go into the reducer, the functional core; the imperative shell carries out the scrollTo, wait and spacer height it returns" loading="lazy" decoding="async" />
+</figure>
 
-const runEffectOnUI = useCallback((effect: KeyboardAvoidingEffect) => {
-  'worklet'
+Splitting it this way gives:
 
-  switch (effect.type) {
-    case 'scrollTo':
-      scrollTo(scrollViewAnimatedRef, 0, effect.y, effect.shouldAnimate)
-      return
-    case 'wait':
-      // Hop to the JS thread, re-measure if needed, then send a 'resume' event.
-      scheduleOnRN(scheduleWaitOnJS, effect.reason)
-      return
-  }
-}, [scheduleWaitOnJS, scrollViewAnimatedRef])
-```
-
-</Collapsible>
+- **Separate layers:** threads, timing, native measurement and scrolling all live in the shell. The reducer file has no imports at all, so it knows nothing of React Native or Reanimated.
+- **Cohesion:** the decisions about when and how far to scroll sit in one place, the reducer, instead of being spread across callbacks and flags as in the naive version.
+- **Single responsibility and one-way dependency:** the core only decides and the shell only carries out. The shell depends on the core, never the other way, so the shell can change without touching the core.
+- **Tests:** a problem tangled with time and threads is verified with pure function tests that have neither. Fourteen edge cases are checked without a device.
