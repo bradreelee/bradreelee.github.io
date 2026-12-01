@@ -704,7 +704,7 @@ export function reduceKeyboardAvoidingScroll(
 
 </Collapsible>
 
-**이벤트 처리 함수 하나.** `onFocus`는 리듀서가 `focus` 이벤트를 받으면 실행하는 처리 함수입니다. 키보드가 열린 상태에서 다른 필드로 포커스가 옮겨 가면 전이 4번을 일으켜 `awaitingFocusMeasurement`로 넘어가고, 같은 필드의 높이만 바뀌었다면 바로 스크롤을 요청합니다. Naive 버전에서는 여러 플래그와 콜백에 흩어져 있던 판단이 이 함수 하나에 모여 있습니다.
+**이벤트 처리 함수 예시.** `onFocus`는 리듀서가 `focus` 이벤트를 받으면 실행하는 처리 함수입니다. 키보드가 열린 상태에서 다른 필드로 포커스가 옮겨 가면 전이 4번을 일으켜 `awaitingFocusMeasurement`로 넘어가고, 같은 필드의 높이만 바뀌었다면 바로 스크롤을 요청합니다. Naive 버전에서는 여러 플래그와 콜백에 흩어져 있던 판단이 이 함수 하나에 모여 있습니다.
 
 <Collapsible summary="keyboard-avoiding-scroll-reducer.ts (onFocus)">
 

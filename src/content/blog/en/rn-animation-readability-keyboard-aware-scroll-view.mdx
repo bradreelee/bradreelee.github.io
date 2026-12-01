@@ -702,7 +702,7 @@ export function reduceKeyboardAvoidingScroll(
 
 </Collapsible>
 
-**One event handler.** `onFocus` is the handler the reducer runs for a `focus` event. When focus moves to another field while the keyboard is open, it triggers transition 4 into `awaitingFocusMeasurement`; when only the same field grew, it asks for a scroll right away. The decisions that the naive version spread across several flags and callbacks sit in this one function.
+**An example event handler.** `onFocus` is the handler the reducer runs for a `focus` event. When focus moves to another field while the keyboard is open, it triggers transition 4 into `awaitingFocusMeasurement`; when only the same field grew, it asks for a scroll right away. The decisions that the naive version spread across several flags and callbacks sit in this one function.
 
 <Collapsible summary="keyboard-avoiding-scroll-reducer.ts (onFocus)">
 
