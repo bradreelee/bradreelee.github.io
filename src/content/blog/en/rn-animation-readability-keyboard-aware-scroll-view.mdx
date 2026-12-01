@@ -606,7 +606,7 @@ There are three states.
 
 - `stable`: no scroll is pending. When the keyboard opens and the view is ready to scroll to a position where the keyboard no longer covers the field, it scrolls right away.
 - `awaitingFocusMeasurement`: while the keyboard is open, focus can move to another field on the screen. This state waits for the values needed to decide how far to scroll, such as the new field's position, to be measured.
-- `awaitingScrollRange`: the scroll target is known, but the content is too short to scroll that far, so it waits for the spacer to grow.
+- `awaitingScrollRange`: the scroll target can be known while the content is still too short to scroll that far. This state grows the spacer and waits for the new height to be laid out so the scroll range becomes large enough.
 
 The transitions are as follows.
 
