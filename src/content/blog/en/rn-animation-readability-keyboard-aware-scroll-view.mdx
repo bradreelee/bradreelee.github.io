@@ -622,3 +622,166 @@ Each transition happens under the following condition.
 8. The keyboard can close in any state. The spacer and the recorded positions are then reset and the machine returns to `stable`.
 
 </div>
+
+### Into code
+
+The state machine above is published as [react-native-keyboard-avoiding-scroll](https://github.com/bradreelee/react-native-keyboard-avoiding-scroll). The full source and example screens are in the repository; below are only the parts that map to the diagrams.
+
+**State and events.** The three boxes of the state machine become the `KeyboardAvoidingPhase` type. The facts that reach the reducer become the event type, and what it asks for becomes the effect type.
+
+<Collapsible summary="keyboard-avoiding-scroll-reducer.ts (state and events)">
+
+```ts
+type KeyboardAvoidingPhase =
+  | { type: 'stable' }
+  | { type: 'awaitingFocusMeasurement'; pendingScroll: PendingScroll }
+  | { type: 'awaitingScrollRange'; pendingScroll: PendingScroll }
+
+export type KeyboardAvoidingEvent =
+  | { type: 'keyboard'; height: number; progress: number; scrollY: number; focused: FocusedField | null }
+  | { type: 'keyboardWillMove'; targetHeight: number; scrollY: number; focused: FocusedField | null }
+  | { type: 'focus'; focused: FocusedField | null; scrollY: number }
+  | { type: 'viewport'; height: number }
+  | { type: 'childrenLaidOut'; height: number }
+  | { type: 'spacerLaidOut'; height: number }
+  | { type: 'contentSized'; height: number }
+  | { type: 'resume'; waitReason: KeyboardAvoidingWaitReason; scrollY: number; focused: FocusedField | null }
+
+export type KeyboardAvoidingEffect =
+  | { type: 'scrollTo'; y: number; shouldAnimate: boolean }
+  | { type: 'wait'; reason: KeyboardAvoidingWaitReason }
+```
+
+</Collapsible>
+
+**The reducer.** All the reducer does is pick the function for the event. Each function takes the current state and the event and returns the next state and effects.
+
+<Collapsible summary="keyboard-avoiding-scroll-reducer.ts (reducer)">
+
+```ts
+export function reduceKeyboardAvoidingScroll(
+  state: KeyboardAvoidingState,
+  event: KeyboardAvoidingEvent,
+  env: KeyboardAvoidingEnv,
+): ReducerStep {
+  'worklet'
+
+  switch (event.type) {
+    case 'keyboard':
+      return onKeyboard(state, event, env)
+    case 'keyboardWillMove':
+      return onKeyboardWillMove(state, event, env)
+    case 'focus':
+      return onFocus(state, event, env)
+    case 'viewport':
+      return onLayoutReported({
+        ...state,
+        layout: { ...state.layout, viewportHeight: event.height },
+      })
+    case 'childrenLaidOut':
+      return onLayoutReported({
+        ...state,
+        layout: { ...state.layout, childrenHeight: event.height },
+      })
+    case 'spacerLaidOut':
+      return onLayoutReported({
+        ...state,
+        spacer: { ...state.spacer, laidOutHeight: event.height },
+      })
+    case 'contentSized':
+      return onContentSized(state, event.height)
+    case 'resume':
+      return resumeWaitingScroll(state, event.scrollY, event.focused, event.waitReason, env)
+  }
+}
+```
+
+</Collapsible>
+
+**One transition.** `requestScroll` runs on every keyboard frame. Transitions 1 and 3 above split here. The decisions that the naive version spread across several flags and callbacks sit in this one function.
+
+<Collapsible summary="keyboard-avoiding-scroll-reducer.ts (requestScroll, trimmed)">
+
+```ts
+function requestScroll(
+  state: KeyboardAvoidingState,
+  keyboardHeight: number,
+  shouldAnimate: boolean,
+  scrollY: number,
+  env: KeyboardAvoidingEnv,
+): ReducerStep {
+  'worklet'
+
+  const geometry = calculateAvoidanceGeometry(state, keyboardHeight, scrollY, env)
+  const next = applySpacerHeight(state, geometry.spacerHeight)
+  const phase = next.phase
+
+  // A focus change is still being measured: keep waiting for it.
+  if (phase.type === 'awaitingFocusMeasurement') {
+    return {
+      state: {
+        ...next,
+        phase: {
+          type: 'awaitingFocusMeasurement',
+          pendingScroll: updatePendingScroll(phase, shouldAnimate, keyboardHeight),
+        },
+      },
+      effects: [],
+    }
+  }
+
+  // The input already clears the keyboard.
+  if (geometry.targetScrollY === null || geometry.targetScrollY === 0) {
+    return { state: next, effects: [] }
+  }
+
+  // Transition 1: the content cannot reach the target yet.
+  if (!geometry.rangeReady) {
+    return waitForScrollRange(next, updatePendingScroll(phase, shouldAnimate, keyboardHeight))
+  }
+
+  // Transition 3: scroll, and the phase is stable again.
+  return {
+    state: { ...next, phase: { type: 'stable' } },
+    effects: [{ type: 'scrollTo', y: geometry.targetScrollY, shouldAnimate }],
+  }
+}
+```
+
+</Collapsible>
+
+**The effect runner.** The reducer never scrolls; it only returns an effect that asks for a scroll. The hook calls `scrollTo` and handles `wait`. That is why the reducer can be verified with unit tests, without a device.
+
+<Collapsible summary="use-keyboard-avoiding-scroll.ts (effect runner)">
+
+```ts
+const dispatchOnUI = useCallback((event: KeyboardAvoidingEvent) => {
+  'worklet'
+
+  const result = reduceKeyboardAvoidingScroll(
+    machineState.value,
+    event,
+    { bottomOffset, windowHeight },
+  )
+  machineState.value = result.state
+  for (const effect of result.effects) {
+    runEffectOnUI(effect)
+  }
+}, [bottomOffset, machineState, runEffectOnUI, windowHeight])
+
+const runEffectOnUI = useCallback((effect: KeyboardAvoidingEffect) => {
+  'worklet'
+
+  switch (effect.type) {
+    case 'scrollTo':
+      scrollTo(scrollViewAnimatedRef, 0, effect.y, effect.shouldAnimate)
+      return
+    case 'wait':
+      // Hop to the JS thread, re-measure if needed, then send a 'resume' event.
+      scheduleOnRN(scheduleWaitOnJS, effect.reason)
+      return
+  }
+}, [scheduleWaitOnJS, scrollViewAnimatedRef])
+```
+
+</Collapsible>

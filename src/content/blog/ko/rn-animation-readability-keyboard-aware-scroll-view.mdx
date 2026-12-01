@@ -624,3 +624,166 @@ function NaiveKeyboardAwareScrollView({ children, bottomOffset = 24 }) {
 8. 어느 상태에 있든 키보드가 닫힐 수 있습니다. 이때 스페이서와 기록해 둔 위치를 초기화하고 `stable`로 돌아갑니다.
 
 </div>
+
+### 코드로 옮기기
+
+위의 상태 머신은 [react-native-keyboard-avoiding-scroll](https://github.com/bradreelee/react-native-keyboard-avoiding-scroll)로 공개했습니다. 전체 코드와 예제 화면은 저장소에 있고, 아래에는 도식의 각 부분이 코드의 어디에 해당하는지만 골라 담았습니다.
+
+**상태와 이벤트.** 상태 머신 도식의 상자 세 개는 `KeyboardAvoidingPhase` 타입이 됩니다. 리듀서에 들어오는 사실들은 이벤트 타입이 되고, 리듀서가 내보내는 일은 이펙트 타입이 됩니다.
+
+<Collapsible summary="keyboard-avoiding-scroll-reducer.ts (상태와 이벤트)">
+
+```ts
+type KeyboardAvoidingPhase =
+  | { type: 'stable' }
+  | { type: 'awaitingFocusMeasurement'; pendingScroll: PendingScroll }
+  | { type: 'awaitingScrollRange'; pendingScroll: PendingScroll }
+
+export type KeyboardAvoidingEvent =
+  | { type: 'keyboard'; height: number; progress: number; scrollY: number; focused: FocusedField | null }
+  | { type: 'keyboardWillMove'; targetHeight: number; scrollY: number; focused: FocusedField | null }
+  | { type: 'focus'; focused: FocusedField | null; scrollY: number }
+  | { type: 'viewport'; height: number }
+  | { type: 'childrenLaidOut'; height: number }
+  | { type: 'spacerLaidOut'; height: number }
+  | { type: 'contentSized'; height: number }
+  | { type: 'resume'; waitReason: KeyboardAvoidingWaitReason; scrollY: number; focused: FocusedField | null }
+
+export type KeyboardAvoidingEffect =
+  | { type: 'scrollTo'; y: number; shouldAnimate: boolean }
+  | { type: 'wait'; reason: KeyboardAvoidingWaitReason }
+```
+
+</Collapsible>
+
+**리듀서.** 리듀서가 하는 일은 이벤트 종류에 맞는 함수를 고르는 것이 전부입니다. 각 함수는 현재 상태와 이벤트를 받아 다음 상태와 이펙트를 돌려줍니다.
+
+<Collapsible summary="keyboard-avoiding-scroll-reducer.ts (리듀서)">
+
+```ts
+export function reduceKeyboardAvoidingScroll(
+  state: KeyboardAvoidingState,
+  event: KeyboardAvoidingEvent,
+  env: KeyboardAvoidingEnv,
+): ReducerStep {
+  'worklet'
+
+  switch (event.type) {
+    case 'keyboard':
+      return onKeyboard(state, event, env)
+    case 'keyboardWillMove':
+      return onKeyboardWillMove(state, event, env)
+    case 'focus':
+      return onFocus(state, event, env)
+    case 'viewport':
+      return onLayoutReported({
+        ...state,
+        layout: { ...state.layout, viewportHeight: event.height },
+      })
+    case 'childrenLaidOut':
+      return onLayoutReported({
+        ...state,
+        layout: { ...state.layout, childrenHeight: event.height },
+      })
+    case 'spacerLaidOut':
+      return onLayoutReported({
+        ...state,
+        spacer: { ...state.spacer, laidOutHeight: event.height },
+      })
+    case 'contentSized':
+      return onContentSized(state, event.height)
+    case 'resume':
+      return resumeWaitingScroll(state, event.scrollY, event.focused, event.waitReason, env)
+  }
+}
+```
+
+</Collapsible>
+
+**전이 하나.** `requestScroll`은 키보드 프레임마다 불립니다. 위의 전이 1번과 3번이 이 함수에서 갈립니다. Naive 버전에서는 여러 플래그와 콜백에 흩어져 있던 판단이 이 함수 하나에 모여 있습니다.
+
+<Collapsible summary="keyboard-avoiding-scroll-reducer.ts (requestScroll, 일부 생략)">
+
+```ts
+function requestScroll(
+  state: KeyboardAvoidingState,
+  keyboardHeight: number,
+  shouldAnimate: boolean,
+  scrollY: number,
+  env: KeyboardAvoidingEnv,
+): ReducerStep {
+  'worklet'
+
+  const geometry = calculateAvoidanceGeometry(state, keyboardHeight, scrollY, env)
+  const next = applySpacerHeight(state, geometry.spacerHeight)
+  const phase = next.phase
+
+  // A focus change is still being measured: keep waiting for it.
+  if (phase.type === 'awaitingFocusMeasurement') {
+    return {
+      state: {
+        ...next,
+        phase: {
+          type: 'awaitingFocusMeasurement',
+          pendingScroll: updatePendingScroll(phase, shouldAnimate, keyboardHeight),
+        },
+      },
+      effects: [],
+    }
+  }
+
+  // The input already clears the keyboard.
+  if (geometry.targetScrollY === null || geometry.targetScrollY === 0) {
+    return { state: next, effects: [] }
+  }
+
+  // Transition 1: the content cannot reach the target yet.
+  if (!geometry.rangeReady) {
+    return waitForScrollRange(next, updatePendingScroll(phase, shouldAnimate, keyboardHeight))
+  }
+
+  // Transition 3: scroll, and the phase is stable again.
+  return {
+    state: { ...next, phase: { type: 'stable' } },
+    effects: [{ type: 'scrollTo', y: geometry.targetScrollY, shouldAnimate }],
+  }
+}
+```
+
+</Collapsible>
+
+**이펙트 실행기.** 리듀서는 직접 스크롤하지 않고, 스크롤하라는 이펙트만 돌려줍니다. 실제로 `scrollTo`를 부르고 `wait`를 처리하는 일은 훅이 맡습니다. 그래서 리듀서는 기기 없이도 유닛 테스트로 검증할 수 있습니다.
+
+<Collapsible summary="use-keyboard-avoiding-scroll.ts (이펙트 실행기)">
+
+```ts
+const dispatchOnUI = useCallback((event: KeyboardAvoidingEvent) => {
+  'worklet'
+
+  const result = reduceKeyboardAvoidingScroll(
+    machineState.value,
+    event,
+    { bottomOffset, windowHeight },
+  )
+  machineState.value = result.state
+  for (const effect of result.effects) {
+    runEffectOnUI(effect)
+  }
+}, [bottomOffset, machineState, runEffectOnUI, windowHeight])
+
+const runEffectOnUI = useCallback((effect: KeyboardAvoidingEffect) => {
+  'worklet'
+
+  switch (effect.type) {
+    case 'scrollTo':
+      scrollTo(scrollViewAnimatedRef, 0, effect.y, effect.shouldAnimate)
+      return
+    case 'wait':
+      // Hop to the JS thread, re-measure if needed, then send a 'resume' event.
+      scheduleOnRN(scheduleWaitOnJS, effect.reason)
+      return
+  }
+}, [scheduleWaitOnJS, scrollViewAnimatedRef])
+```
+
+</Collapsible>
