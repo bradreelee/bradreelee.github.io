@@ -612,13 +612,13 @@ Each transition happens under the following condition.
 
 <div class="badge-list">
 
-1. When the keyboard moves or the input grows and the scroll range is too short, the spacer grows and the machine waits for range.
+1. The keyboard can move, or the input can grow, so that the scroll range no longer reaches a position where the field stays clear. The spacer then grows and the machine moves to `awaitingScrollRange`.
 2. If the range is still too short when it checks again a few frames later, it keeps waiting.
 3. Once the range is enough, it scrolls with `scrollTo` and returns to `stable`.
-4. When focus moves to another field while the keyboard is open, it waits for that field's position to be re-measured.
+4. While the keyboard is open, focus can move to another field on the screen. The machine then moves to `awaitingFocusMeasurement` to re-measure the new field's position.
 5. When the measurement is in and the range is enough, it scrolls with `scrollTo` and returns to `stable`.
-6. When the measurement is in but the range is too short, it moves to waiting for range.
-7. When focus moves to another field while waiting for range, it moves to waiting for the measurement.
-8. Whenever the keyboard closes, it returns to `stable` from any state and resets the spacer and the recorded positions.
+6. The new field's position can be measured while the scroll range is still too short. The spacer then grows and the machine moves to `awaitingScrollRange`.
+7. Focus can move to another field while the machine is waiting for range. It then drops the pending scroll and moves to `awaitingFocusMeasurement` to re-measure from the new field.
+8. The keyboard can close in any state. The spacer and the recorded positions are then reset and the machine returns to `stable`.
 
 </div>
