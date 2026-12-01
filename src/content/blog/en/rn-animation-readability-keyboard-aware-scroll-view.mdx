@@ -768,32 +768,17 @@ Splitting it this way gives:
 - **Separate layers:** threads, timing, native measurement and scrolling all live in the shell. The reducer file has no imports at all, so it knows nothing of React Native or Reanimated.
 - **Cohesion:** the decisions about when and how far to scroll sit in one place, the reducer, instead of being spread across callbacks and flags as in the naive version.
 - **Single responsibility and one-way dependency:** the core only decides and the shell only carries out. The shell depends on the core, never the other way, so the shell can change without touching the core.
-- **Tests:** instead of running the app and opening and closing the keyboard by hand, the event sequence is written as data and tested without a device. Below is a real test that reproduces focus moving twice in a row.
-
-<Collapsible summary="Test for focus moving twice in a row (trimmed)">
+- **Tests:** instead of running the app and opening and closing the keyboard by hand, the event sequence can be defined as data, like below, and tested without a device.
 
 ```ts
-test("A's late resume does not end the wait for B", () => {
-  send({ type: 'viewport', height: 800 })
-  send({ type: 'childrenLaidOut', height: 1400 })
-  send({ type: 'contentSized', height: 1400 })
-  // The keyboard opens on another field.
-  send({ type: 'focus', focused: { ...FIELD_A, target: 9 }, scrollY: 0 })
-  send({ type: 'keyboard', height: 300, progress: 1, scrollY: 0, focused: FIELD_A })
-
-  // Focus moves to A, then to B, before A is measured.
-  const waitA = focusWaitId(send({ type: 'focus', focused: FIELD_A, scrollY: 0 }))
-  const waitB = focusWaitId(send({ type: 'focus', focused: FIELD_B, scrollY: 0 }))
-
-  // A's measurement comes back after B was focused: nothing happens.
-  const late = send({ type: 'resume', waitReason: 'focusRemeasure', requestId: waitA, scrollY: 0, focused: FIELD_B })
-  expect(late).toEqual([])
-  expect(state.phase.type).toBe('awaitingFocusMeasurement')
-
-  // B's own measurement ends the wait and scrolls to B.
-  const own = send({ type: 'resume', waitReason: 'focusRemeasure', requestId: waitB, scrollY: 0, focused: FIELD_B })
-  expect(own).toEqual([{ type: 'scrollTo', y: 256, shouldAnimate: true }])
-})
+const events = [
+  keyboardWillMove(300),
+  keyboardFrame(100),
+  focusChanged(fieldB),
+  keyboardFrame(200),
+  spacerLaidOut(300),
+  contentSized(900),
+  resume('focusRemeasure'),
+  keyboardFrame(300),
+];
 ```
-
-</Collapsible>

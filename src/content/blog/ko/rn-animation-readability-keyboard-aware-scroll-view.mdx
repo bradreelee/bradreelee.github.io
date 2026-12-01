@@ -770,32 +770,17 @@ function onFocus(
 - **레이어 분리:** 스레드, 타이밍, 네이티브 측정, 스크롤은 모두 Shell에 있습니다. 리듀서 파일에는 import가 하나도 없어서, React Native나 Reanimated를 전혀 알지 못합니다.
 - **응집도:** 언제, 얼마나 스크롤할지에 대한 판단이 리듀서 한 곳에 모입니다. Naive 버전처럼 판단이 여러 콜백과 플래그에 흩어지지 않습니다.
 - **단일 책임과 의존 방향:** Core는 판단만, Shell은 실행만 맡습니다. Shell은 Core에 의존하지만 Core는 Shell에 의존하지 않으므로, Shell을 바꿔도 Core는 그대로입니다.
-- **테스트:** 앱을 띄우고 키보드를 직접 열고 닫는 대신, 이벤트 순서를 데이터로 적어 기기 없이 테스트할 수 있습니다. 아래는 포커스가 연달아 두 번 옮겨 갈 때를 재현한 실제 테스트입니다.
-
-<Collapsible summary="포커스가 연달아 옮겨 갈 때의 테스트 (일부 생략)">
+- **테스트:** 앱을 띄우고 키보드를 직접 열고 닫는 대신, 아래처럼 이벤트 순서를 데이터로 정의해 기기 없이 테스트할 수 있습니다.
 
 ```ts
-test("A's late resume does not end the wait for B", () => {
-  send({ type: 'viewport', height: 800 })
-  send({ type: 'childrenLaidOut', height: 1400 })
-  send({ type: 'contentSized', height: 1400 })
-  // The keyboard opens on another field.
-  send({ type: 'focus', focused: { ...FIELD_A, target: 9 }, scrollY: 0 })
-  send({ type: 'keyboard', height: 300, progress: 1, scrollY: 0, focused: FIELD_A })
-
-  // Focus moves to A, then to B, before A is measured.
-  const waitA = focusWaitId(send({ type: 'focus', focused: FIELD_A, scrollY: 0 }))
-  const waitB = focusWaitId(send({ type: 'focus', focused: FIELD_B, scrollY: 0 }))
-
-  // A's measurement comes back after B was focused: nothing happens.
-  const late = send({ type: 'resume', waitReason: 'focusRemeasure', requestId: waitA, scrollY: 0, focused: FIELD_B })
-  expect(late).toEqual([])
-  expect(state.phase.type).toBe('awaitingFocusMeasurement')
-
-  // B's own measurement ends the wait and scrolls to B.
-  const own = send({ type: 'resume', waitReason: 'focusRemeasure', requestId: waitB, scrollY: 0, focused: FIELD_B })
-  expect(own).toEqual([{ type: 'scrollTo', y: 256, shouldAnimate: true }])
-})
+const events = [
+  keyboardWillMove(300),
+  keyboardFrame(100),
+  focusChanged(fieldB),
+  keyboardFrame(200),
+  spacerLaidOut(300),
+  contentSized(900),
+  resume('focusRemeasure'),
+  keyboardFrame(300),
+];
 ```
-
-</Collapsible>
