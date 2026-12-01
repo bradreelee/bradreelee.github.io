@@ -613,7 +613,7 @@ Each transition happens under the following condition.
 <div class="badge-list">
 
 1. The keyboard can move, or the input can grow, so that the scroll range no longer reaches a position where the field stays clear. The spacer then grows and the machine moves to `awaitingScrollRange`.
-2. If the range is still too short when it checks again a few frames later, it keeps waiting.
+2. If a new spacer or content layout is reported but the scroll range is still too short, it keeps waiting.
 3. Once the range is enough, it scrolls with `scrollTo` and returns to `stable`.
 4. While the keyboard is open, focus can move to another field on the screen. The machine then moves to `awaitingFocusMeasurement` to re-measure the new field's position.
 5. When the measurement is in and the range is enough, it scrolls with `scrollTo` and returns to `stable`.
