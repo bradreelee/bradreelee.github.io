@@ -757,12 +757,6 @@ function onFocus(
 
 </Collapsible>
 
-**스레드 배치.** 리듀서는 키보드 프레임마다 UI 스레드에서 실행됩니다. JS 스레드에서는 레이아웃 콜백과 포커스된 필드를 다시 측정하는 일만 일어나고, 두 스레드는 `scheduleOnUI`와 `scheduleOnRN`으로만 이벤트를 주고받습니다.
-
-<figure>
-  <img src="/images/blog/animation-readability/threads.webp" alt="JS 스레드에는 React 렌더, 레이아웃 콜백, wait 처리가 있고 UI 스레드에는 키보드와 포커스 이벤트, 리듀서, 이펙트 실행, 스페이서 높이가 있으며 두 스레드가 scheduleOnUI와 scheduleOnRN으로 이벤트를 주고받는 도식" loading="lazy" decoding="async" />
-</figure>
-
 **Functional Core, Imperative Shell.** 이 구조는 순수한 판단 로직(Functional Core)과, 그 바깥에서 부수 효과를 다루는 껍질(Imperative Shell)을 나누는 패턴과 같습니다.
 
 <figure>

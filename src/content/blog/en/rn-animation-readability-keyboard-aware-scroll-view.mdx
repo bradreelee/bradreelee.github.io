@@ -755,12 +755,6 @@ function onFocus(
 
 </Collapsible>
 
-**Where things run.** The reducer runs on the UI thread on every keyboard frame. Only the layout callbacks and re-measuring the focused input happen on the JS thread, and the two threads exchange events only through `scheduleOnUI` and `scheduleOnRN`.
-
-<figure>
-  <img src="/images/blog/animation-readability/threads.webp" alt="The JS thread holds React render, layout callbacks and the wait handler; the UI thread holds keyboard and focus events, the reducer, the effect runner and the spacer height; the threads exchange events through scheduleOnUI and scheduleOnRN" loading="lazy" decoding="async" />
-</figure>
-
 **Functional Core, Imperative Shell.** The structure is the pattern of separating pure decision logic (the functional core) from a shell around it that deals with side effects (the imperative shell).
 
 <figure>
