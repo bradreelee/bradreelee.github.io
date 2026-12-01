@@ -100,4 +100,29 @@ const translated = (await slugsIn('blog', otherLang(lang))).has(slug);
       opacity: 0.6;
     }
   }
+  .badge-list ol {
+    list-style: none;
+    counter-reset: badge;
+    padding-left: 0;
+  }
+  .badge-list ol > li {
+    counter-increment: badge;
+    position: relative;
+    padding-left: 2.25rem;
+  }
+  .badge-list ol > li::before {
+    content: counter(badge);
+    position: absolute;
+    left: 0;
+    top: 0.2em;
+    width: 1.5rem;
+    height: 1.5rem;
+    border-radius: 9999px;
+    background: #57534e;
+    color: #fff;
+    font-size: 0.8rem;
+    font-weight: 700;
+    line-height: 1.5rem;
+    text-align: center;
+  }
 </style>

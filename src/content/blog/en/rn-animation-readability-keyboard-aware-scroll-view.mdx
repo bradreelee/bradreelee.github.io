@@ -608,7 +608,9 @@ There are three states.
 - `awaitingFocusMeasurement`: while the keyboard is open, focus can move to another field on the screen. This state waits for the values needed to decide how far to scroll, such as the new field's position, to be measured.
 - `awaitingScrollRange`: the scroll target can be known while the content is still too short to scroll that far. This state grows the spacer and waits for the new height to be laid out so the scroll range becomes large enough.
 
-The transitions are as follows.
+Each transition happens under the following condition.
+
+<div class="badge-list">
 
 1. When the keyboard moves or the input grows and the scroll range is too short, the spacer grows and the machine waits for range.
 2. If the range is still too short when it checks again a few frames later, it keeps waiting.
@@ -618,3 +620,5 @@ The transitions are as follows.
 6. When the measurement is in but the range is too short, it moves to waiting for range.
 7. When focus moves to another field while waiting for range, it moves to waiting for the measurement.
 8. Whenever the keyboard closes, it returns to `stable` from any state and resets the spacer and the recorded positions.
+
+</div>
