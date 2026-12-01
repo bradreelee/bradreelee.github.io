@@ -627,7 +627,11 @@ function NaiveKeyboardAwareScrollView({ children, bottomOffset = 24 }) {
 
 ### 코드로 옮기기
 
-위의 상태 머신은 [react-native-keyboard-avoiding-scroll](https://github.com/bradreelee/react-native-keyboard-avoiding-scroll)로 공개했습니다. 전체 코드와 예제 화면은 저장소에 있고, 아래에는 도식의 각 부분이 코드의 어디에 해당하는지만 골라 담았습니다.
+<Callout icon="📦">
+
+전체 코드는 [react-native-keyboard-avoiding-scroll](https://github.com/bradreelee/react-native-keyboard-avoiding-scroll)에서 확인하실 수 있습니다.
+
+</Callout>
 
 **상태와 이벤트.** 상태 머신 도식의 상자 세 개는 `KeyboardAvoidingPhase` 타입이 됩니다. 리듀서에 들어오는 사실들은 이벤트 타입이 되고, 리듀서가 내보내는 일은 이펙트 타입이 됩니다.
 
