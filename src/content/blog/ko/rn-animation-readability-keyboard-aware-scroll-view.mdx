@@ -633,7 +633,7 @@ function NaiveKeyboardAwareScrollView({ children, bottomOffset = 24 }) {
 
 </Callout>
 
-**상태와 이벤트.** 상태 머신 도식의 상자 세 개는 `KeyboardAvoidingPhase` 타입이 됩니다. 리듀서에 들어오는 사실들은 이벤트 타입이 되고, 리듀서가 내보내는 일은 이펙트 타입이 됩니다.
+**상태와 이벤트.** 위 도식에서 모델링한 3가지 상태는 `KeyboardAvoidingPhase` 타입으로 나타냅니다. 상태의 전이를 일으키는 8가지 이벤트는 `KeyboardAvoidingEvent` 타입으로 모델링하고, 그 이벤트의 결과로 스크롤 등의 동작이 일어나야 한다는 사실은 `KeyboardAvoidingEffect` 타입으로 모델링합니다.
 
 <Collapsible summary="keyboard-avoiding-scroll-reducer.ts (상태와 이벤트)">
 
