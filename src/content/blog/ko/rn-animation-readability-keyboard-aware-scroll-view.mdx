@@ -704,53 +704,54 @@ export function reduceKeyboardAvoidingScroll(
 
 </Collapsible>
 
-**전이 하나.** `requestScroll`은 키보드 프레임마다 불립니다. 위의 전이 1번과 3번이 이 함수에서 갈립니다. Naive 버전에서는 여러 플래그와 콜백에 흩어져 있던 판단이 이 함수 하나에 모여 있습니다.
+**이벤트 처리 함수 하나.** `onFocus`는 리듀서가 `focus` 이벤트를 받으면 실행하는 처리 함수입니다. 키보드가 열린 상태에서 다른 필드로 포커스가 옮겨 가면 전이 4번을 일으켜 `awaitingFocusMeasurement`로 넘어가고, 같은 필드의 높이만 바뀌었다면 바로 스크롤을 요청합니다. Naive 버전에서는 여러 플래그와 콜백에 흩어져 있던 판단이 이 함수 하나에 모여 있습니다.
 
-<Collapsible summary="keyboard-avoiding-scroll-reducer.ts (requestScroll, 일부 생략)">
+<Collapsible summary="keyboard-avoiding-scroll-reducer.ts (onFocus)">
 
 ```ts
-function requestScroll(
+function onFocus(
   state: KeyboardAvoidingState,
-  keyboardHeight: number,
-  shouldAnimate: boolean,
-  scrollY: number,
+  event: Extract<KeyboardAvoidingEvent, { type: 'focus' }>,
   env: KeyboardAvoidingEnv,
 ): ReducerStep {
   'worklet'
 
-  const geometry = calculateAvoidanceGeometry(state, keyboardHeight, scrollY, env)
-  const next = applySpacerHeight(state, geometry.spacerHeight)
-  const phase = next.phase
-
-  // A focus change is still being measured: keep waiting for it.
-  if (phase.type === 'awaitingFocusMeasurement') {
+  const focused = event.focused
+  if (focused === null) {
     return {
-      state: {
-        ...next,
-        phase: {
-          type: 'awaitingFocusMeasurement',
-          pendingScroll: updatePendingScroll(phase, shouldAnimate, keyboardHeight),
-        },
-      },
+      state: { ...state, focusSample: { type: 'blurred' } },
       effects: [],
     }
   }
 
-  // The input already clears the keyboard.
-  if (geometry.targetScrollY === null || geometry.targetScrollY === 0) {
+  const previous = state.focusSample
+  const next: KeyboardAvoidingState = {
+    ...state,
+    focusSample: { type: 'focused', target: focused.target, height: focused.height },
+  }
+
+  // The keyboard is closed: just remember which field is focused.
+  if (state.keyboard.height <= 0) {
     return { state: next, effects: [] }
   }
 
-  // Transition 1: the content cannot reach the target yet.
-  if (!geometry.rangeReady) {
-    return waitForScrollRange(next, updatePendingScroll(phase, shouldAnimate, keyboardHeight))
+  const sameField =
+    previous.type === 'focused' && previous.target === focused.target
+  const sameFieldResized =
+    sameField && Math.abs(previous.height - focused.height) > LAYOUT_EPSILON
+  if (sameField && !sameFieldResized) {
+    return { state: next, effects: [] }
   }
 
-  // Transition 3: scroll, and the phase is stable again.
-  return {
-    state: { ...next, phase: { type: 'stable' } },
-    effects: [{ type: 'scrollTo', y: geometry.targetScrollY, shouldAnimate }],
+  const snapshotted = takeSnapshot(next, focused, event.scrollY)
+
+  // Transition 4: another field is focused, so wait for its measurement.
+  if (!sameField) {
+    return waitForFocusRemeasure(snapshotted, state.keyboard.height, event.scrollY, env)
   }
+
+  // The same field grew: its measurement is fresh, so scroll right away.
+  return requestScroll(snapshotted, state.keyboard.height, false, event.scrollY, env, true)
 }
 ```
 
