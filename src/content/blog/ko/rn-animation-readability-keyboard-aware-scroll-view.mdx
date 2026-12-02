@@ -771,15 +771,15 @@ function onFocus(
 - **응집도:** 위의 이유로 실제 얼마만큼 스크롤해야 할지 판단하는 로직은 리듀서 파일 한 곳으로 응집됩니다. Naive하게 구현했을 때처럼 여러 콜백과 플래그를 복잡하게 관리하지 않아도 됩니다.
 - **테스트:** 리듀서는 실제 앱에서 발생하는 현상들을 알맞게 정의한 이벤트 타입들로 치환해서 전달받기에, 리듀서 테스트 시 직접 앱을 구동할 필요가 없습니다.
 
-```ts
-const events = [
-  keyboardWillMove(300),
-  keyboardFrame(100),
-  focusChanged(fieldB),
-  keyboardFrame(200),
-  spacerLaidOut(300),
-  contentSized(900),
-  resume('focusRemeasure'),
-  keyboardFrame(300),
-];
-```
+  ```ts
+  const events = [
+    keyboardWillMove(300),
+    keyboardFrame(100),
+    focusChanged(fieldB),
+    keyboardFrame(200),
+    spacerLaidOut(300),
+    contentSized(900),
+    resume('focusRemeasure'),
+    keyboardFrame(300),
+  ];
+  ```

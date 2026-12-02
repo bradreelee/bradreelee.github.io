@@ -769,15 +769,15 @@ Splitting it this way gives:
 - **Cohesion:** for that reason, the logic that decides how far to actually scroll is gathered in one place, the reducer file. There is no need to juggle several callbacks and flags as in a naive implementation.
 - **Tests:** the reducer receives what happens in the real app translated into well-defined event types, so testing the reducer does not require running the app.
 
-```ts
-const events = [
-  keyboardWillMove(300),
-  keyboardFrame(100),
-  focusChanged(fieldB),
-  keyboardFrame(200),
-  spacerLaidOut(300),
-  contentSized(900),
-  resume('focusRemeasure'),
-  keyboardFrame(300),
-];
-```
+  ```ts
+  const events = [
+    keyboardWillMove(300),
+    keyboardFrame(100),
+    focusChanged(fieldB),
+    keyboardFrame(200),
+    spacerLaidOut(300),
+    contentSized(900),
+    resume('focusRemeasure'),
+    keyboardFrame(300),
+  ];
+  ```
