@@ -21,7 +21,7 @@ import { ProductListWithEffects, ProductListDerived } from '../../../components/
 
 **TL;DR**
 
-- Other people struggled to maintain the animation code I wrote, so instead of blaming my skill, I broke the problem down into concrete causes.
+- Other people struggled to maintain the animation code I wrote, so instead of blaming my coding skill, I identified the concrete causes.
 - Animation code is hard to read because on top of state transitions, you have to track temporal relationships, spatial relationships, and concurrency at once.
 - In React Native, the JS thread and the UI thread each hold their own state, and tests cannot guarantee visual results, which makes maintenance even harder.
 - I modeled a Keyboard Aware Scroll View as an event-driven state machine with 3 states and 8 transitions, and gathered all decision logic into a single pure reducer.
