@@ -823,11 +823,11 @@ Keyboard avoidance does not work that way. How tall the keyboard will be, when a
 | Written as | A declarative timeline | Transitions on state and events |
 | Handled as data | Motion definitions | Events, state, effects |
 
-### What is worth borrowing
+### Now that the data can be kept...
 
 Because Rally's motion definitions are data, they can be shown in a tool or turned into another platform's code. Taking a hint from that, I made use of the fact that the reducer's inputs and outputs are data too.
 
-I added an option to the library that reports the event and the result after every reducer turn, and recorded a session of opening and closing the keyboard on a real device. Then I fed that recording back into the reducer in a test. Replaying the 87 events recorded on a Galaxy S25 in a test on my Mac produced exactly the same scroll positions the device ran, down to the decimals. That is possible because the reducer is a pure function.
+I added [an option to the library that reports the event and the result after every reducer turn](https://github.com/bradreelee/react-native-keyboard-avoiding-scroll/blob/c90e35a7f57dba8fddbcf44caca6afb698e480bf/src/use-keyboard-avoiding-scroll.ts#L207-L241), and [recorded a session of opening and closing the keyboard](https://github.com/bradreelee/react-native-keyboard-avoiding-scroll/blob/c90e35a7f57dba8fddbcf44caca6afb698e480bf/src/__tests__/recordings/android-focus-move-open-close.json) on a real device. Then I [fed that recording back into the reducer in a test](https://github.com/bradreelee/react-native-keyboard-avoiding-scroll/blob/c90e35a7f57dba8fddbcf44caca6afb698e480bf/src/__tests__/recording.test.ts#L69-L111). Replaying the 87 events recorded on a Galaxy S25 in a test on my Mac produced exactly the same scroll positions the device ran, down to the decimals. That is possible because the reducer is a pure function.
 
 Now, when I find a bug on a device, I can record that session and keep it as a regression test as it is. Earlier I said edge cases can be written as an event array and kept as tests; now that array can come straight from a real device.
 

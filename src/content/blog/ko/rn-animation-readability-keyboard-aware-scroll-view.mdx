@@ -825,11 +825,11 @@ function onFocus(
 | 표현 방식 | 선언적인 타임라인 | 상태와 이벤트에 따른 전이 |
 | 데이터로 다루는 것 | 모션 정의 | 이벤트, 상태, effect |
 
-### 차용할 만한 점
+### 데이터를 남길 수 있게 되어...
 
 Rally에서는 모션 정의가 데이터이기 때문에, 도구로 보여 주거나 다른 플랫폼의 코드로 바꿀 수 있었습니다. 이 점에서 힌트를 얻어, 리듀서의 입력과 출력도 데이터라는 점을 활용해 보았습니다.
 
-라이브러리에 리듀서가 한 번 실행될 때마다 이벤트와 결과를 넘겨주는 기능을 추가하고, 실제 기기에서 키보드를 열고 닫는 세션을 기록했습니다. 그리고 이 기록을 테스트에서 리듀서에 다시 넣어 보았습니다. 갤럭시 S25에서 기록한 87개의 이벤트를 Mac의 테스트에서 재생하자, 기기에서 실행된 스크롤 위치가 소수점까지 똑같이 나왔습니다. 리듀서가 순수 함수이기 때문에 가능한 결과입니다.
+라이브러리에 [리듀서가 한 번 실행될 때마다 이벤트와 결과를 넘겨주는 기능](https://github.com/bradreelee/react-native-keyboard-avoiding-scroll/blob/c90e35a7f57dba8fddbcf44caca6afb698e480bf/src/use-keyboard-avoiding-scroll.ts#L207-L241)을 추가하고, 실제 기기에서 [키보드를 열고 닫는 세션을 기록](https://github.com/bradreelee/react-native-keyboard-avoiding-scroll/blob/c90e35a7f57dba8fddbcf44caca6afb698e480bf/src/__tests__/recordings/android-focus-move-open-close.json)했습니다. 그리고 이 기록을 [테스트에서 리듀서에 다시 넣어](https://github.com/bradreelee/react-native-keyboard-avoiding-scroll/blob/c90e35a7f57dba8fddbcf44caca6afb698e480bf/src/__tests__/recording.test.ts#L69-L111) 보았습니다. 갤럭시 S25에서 기록한 87개의 이벤트를 Mac의 테스트에서 재생하자, 기기에서 실행된 스크롤 위치가 소수점까지 똑같이 나왔습니다. 리듀서가 순수 함수이기 때문에 가능한 결과입니다.
 
 이제 기기에서 버그를 발견하면, 그 세션을 기록해서 그대로 회귀 테스트로 남길 수 있습니다. 앞에서 예외 케이스를 이벤트 배열로 직접 적어 테스트를 쌓는다고 했는데, 이제는 그 배열을 실제 기기에서 바로 얻을 수 있게 된 셈입니다.
 
