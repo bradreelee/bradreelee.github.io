@@ -767,7 +767,7 @@ Splitting it this way gives:
 
 - **Separate layers:** choosing which thread runs what, measuring layout and actually scrolling all live in the shell. The reducer file is kept apart from the shell layer and does not depend on React Native, Reanimated or the like.
 - **Cohesion:** for that reason, the logic that decides how far to actually scroll is gathered in one place, the reducer file. There is no need to juggle several callbacks and flags as in a naive implementation.
-- **Tests:** instead of running the app and opening and closing the keyboard by hand, the event sequence can be defined as data, like below, and tested without a device.
+- **Tests:** the reducer receives what happens in the real app translated into well-defined event types, so testing the reducer does not require running the app.
 
 ```ts
 const events = [
