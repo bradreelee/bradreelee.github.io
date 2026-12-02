@@ -813,7 +813,7 @@ The video in the link shows that Rally was born out of a range of pain points. I
 
 ### Can KASV be defined as a DSL too?
 
-react-native-keyboard-avoiding-scroll, however, did not seem a good fit for a DSL. In Rally, what moves and when is decided before the motion plays, so it can be written declaratively, like a timetable.
+react-native-keyboard-avoiding-scroll, however, did not seem a good fit for a DSL. In Rally, what moves and when is decided before the motion plays, so its events can be laid out in order on a timeline.
 
 Keyboard avoidance does not work that way. How tall the keyboard will be, when a layout measurement will finish, and when the user will tap another field are not ours to decide in advance; they are only known at runtime. Even then, the possible cases vary widely. Because it has to respond to events no one can predict, I thought a reducer that decides what to do from the current state each time an event arrives fits this problem better.
 
