@@ -807,13 +807,13 @@ As a result, a reader has less to keep in mind at once.
 
 While wondering whether the reducer pattern above could be improved further, I came across [Rally, presented by Toss at SLASH 23](https://www.youtube.com/watch?v=Jq4MzgzSDEE). See the link for the details.
 
-### Describing motion as data
+### The problem Rally solves
 
 Rally splits a motion into a few concepts: which element moves (the target), how it moves (an easing token, a duration, the properties that change), and in what order several motions play (one after another, together, or staggered). A designer defines a motion with these concepts, and a developer builds it with each platform's Rally library, which uses the same names. The talk also showed a tool that turns a motion made in the design tool into code for each platform.
 
 What stands out is that **what** a motion does is defined as platform-independent data, while **how** that data runs is implemented separately on each platform. The reducer in this post is split the same way. The events and effects it handles are plain data that know nothing about React Native, and turning them into an actual scroll is the shell's job.
 
-### Time known in advance, and time that is not
+### What is worth borrowing
 
 The reason the two differ is just as clear. In Rally, what moves and when is decided before the motion plays, so it can be written declaratively, like a timetable.
 
