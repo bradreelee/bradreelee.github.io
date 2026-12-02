@@ -765,7 +765,7 @@ function onFocus(
   <img src="/images/blog/animation-readability/core-shell.webp" alt="키보드, 포커스, 레이아웃 이벤트가 Functional Core인 리듀서로 들어가고, 리듀서가 내보낸 scrollTo, wait, 스페이서 높이를 Imperative Shell이 실행하는 도식" loading="lazy" decoding="async" />
 </figure>
 
-이렇게 나누면 다음과 같은 점이 좋아집니다.
+이 패턴을 적용함으로써 다음과 같은 이점을 얻었습니다.
 
 - **레이어 분리:** 실행 스레드 구분, 레이아웃 측정, 실제 스크롤 실행 등은 모두 Shell에 있습니다. 리듀서 파일은 Shell 레이어와 분리되고 React Native나 Reanimated 등에 의존하지 않습니다.
 - **응집도:** 위의 이유로 실제 얼마만큼 스크롤해야 할지 판단하는 로직은 리듀서 파일 한 곳으로 응집됩니다. Naive하게 구현했을 때처럼 여러 콜백과 플래그를 복잡하게 관리하지 않아도 됩니다.

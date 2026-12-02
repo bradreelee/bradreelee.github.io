@@ -763,7 +763,7 @@ What was called a reducer above is, in the end, the *Functional Core, Imperative
   <img src="/images/blog/animation-readability/core-shell.webp" alt="Keyboard, focus and layout events go into the reducer, the functional core; the imperative shell carries out the scrollTo, wait and spacer height it returns" loading="lazy" decoding="async" />
 </figure>
 
-Splitting it this way gives:
+Applying this pattern brought these benefits:
 
 - **Separate layers:** choosing which thread runs what, measuring layout and actually scrolling all live in the shell. The reducer file is kept apart from the shell layer and does not depend on React Native, Reanimated or the like.
 - **Cohesion:** for that reason, the logic that decides how far to actually scroll is gathered in one place, the reducer file. There is no need to juggle several callbacks and flags as in a naive implementation.
