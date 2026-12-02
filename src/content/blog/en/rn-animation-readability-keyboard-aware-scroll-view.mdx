@@ -773,9 +773,7 @@ Here is how this pattern improved on each of the reasons, listed earlier, that a
 
 As a result, a reader has less to keep in mind at once.
 
-### Why the animation code was hard to maintain
-
-Applying this pattern brought these benefits:
+### Improved maintainability
 
 - **Separate layers:** choosing which thread runs what, measuring layout and actually scrolling all live in the shell. The reducer file is kept apart from the shell layer and does not depend on React Native, Reanimated or the like.
 - **Cohesion:** for that reason, the logic that decides how far to actually scroll is gathered in one place, the reducer file. There is no need to juggle several callbacks and flags as in a naive implementation.
