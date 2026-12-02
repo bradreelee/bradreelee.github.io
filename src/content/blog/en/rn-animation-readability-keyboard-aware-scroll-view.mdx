@@ -811,7 +811,7 @@ While wondering whether the reducer pattern above could be improved further, I c
 
 The video in the link shows that Rally was born out of a range of pain points. In Rally, what a motion does is defined as platform-independent data, and how that data runs is implemented separately on each platform. This brings benefits similar to the ones the reducer pattern in this post gained by splitting its layers. But what I most wanted to know was whether a Keyboard Avoiding Scroll View could also be defined as a DSL, like Rally.
 
-### What is worth borrowing
+### Can KASV be defined as a DSL too?
 
 The reason the two differ is just as clear. In Rally, what moves and when is decided before the motion plays, so it can be written declaratively, like a timetable.
 
@@ -823,7 +823,7 @@ Keyboard avoidance does not work that way. How tall the keyboard will be, when a
 | Written as | A declarative timeline | Transitions on state and events |
 | Handled as data | Motion definitions | Events, state, effects |
 
-### What data makes possible
+### What is worth borrowing
 
 Because Rally's motion definitions are data, they can be shown in a tool or turned into another platform's code. Taking a hint from that, I made use of the fact that the reducer's inputs and outputs are data too.
 
