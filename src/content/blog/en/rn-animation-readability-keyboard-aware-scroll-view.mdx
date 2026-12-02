@@ -796,6 +796,8 @@ Applying this pattern brought these benefits:
 
 ## Wrapping up
 
+This post records how, during a project, I grew frustrated with code I had written myself and improved it. The result is more satisfying than before, and when I handed changes to this code to an AI, the clear structure kept it from wandering as much.
+
 **Visual correctness**, however, is still not guaranteed by the reducer's tests. They verify "when, and how far, it decided to scroll", not whether it looks natural on screen; that still has to be checked on a device. That is why the library ships QA screens that list what to check for each scenario.
 
 The essential complexity of the keyboard animation has not gone away. But by separating the part that can be reasoned about deterministically (the reducer) from the part that responds to an unpredictable outside world (the shell), that complexity no longer has to be carried all at once; it can be handled piece by piece.
