@@ -766,8 +766,7 @@ The structure follows the *Functional Core, Imperative Shell* pattern: pure deci
 Splitting it this way gives:
 
 - **Separate layers:** choosing which thread runs what, measuring layout and actually scrolling all live in the shell. The reducer file is kept apart from the shell layer and does not depend on React Native, Reanimated or the like.
-- **Cohesion:** the decisions about when and how far to scroll sit in one place, the reducer, instead of being spread across callbacks and flags as in the naive version.
-- **Single responsibility and one-way dependency:** the core only decides and the shell only carries out. The shell depends on the core, never the other way, so the shell can change without touching the core.
+- **Cohesion:** for that reason, the logic that decides how far to actually scroll is gathered in one place, the reducer file. There is no need to juggle several callbacks and flags as in a naive implementation.
 - **Tests:** instead of running the app and opening and closing the keyboard by hand, the event sequence can be defined as data, like below, and tested without a device.
 
 ```ts
