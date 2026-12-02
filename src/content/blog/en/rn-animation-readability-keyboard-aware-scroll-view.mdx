@@ -811,6 +811,12 @@ While wondering whether the reducer pattern above could be improved further, I c
 
 First, a brief look at the problems Toss defined and how Rally solved them:
 
+- **Different terms on each platform:** One designer had to align each motion separately with iOS, Android and web developers. Even "repeat" or "reverse" had different property names and meanings on each platform, so the same value could give different results. Rally defined shared concepts, `Rally`, `Motion` and `Timeline`, and built a library with the same names for each platform, hiding the differences inside the library.
+- **Complex scheduling:** Moving several elements with delays and repeats meant wiring several animators together by hand. Rally lets the playback order be declared as a `Timeline` that plays motions one after another, together, or staggered.
+- **Inconsistent easing:** When each screen picks its own curve values, motion across the app drifts apart. Rally fixed the bezier and spring curves as named tokens.
+- **Repeated motions:** Common motions such as wiggling or bouncing are provided as presets, so they are not defined again each time.
+- **From design to code:** Developers had to reinterpret the motion values made in the design tool. Rally added an inspector that turns a motion into each platform's code, and a guide for writing each screen's motion as pseudo-code.
+
 Rally splits a motion into a few concepts: which element moves (the target), how it moves (an easing token, a duration, the properties that change), and in what order several motions play (one after another, together, or staggered). A designer defines a motion with these concepts, and a developer builds it with each platform's Rally library, which uses the same names. The talk also showed a tool that turns a motion made in the design tool into code for each platform.
 
 What stands out is that **what** a motion does is defined as platform-independent data, while **how** that data runs is implemented separately on each platform. The reducer in this post is split the same way. The events and effects it handles are plain data that know nothing about React Native, and turning them into an actual scroll is the shell's job.
