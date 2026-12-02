@@ -17,8 +17,6 @@ import Counter from '../../../components/demos/Counter.tsx';
 import ProductCard from '../../../components/demos/ProductCard.tsx';
 import { ProductListWithEffects, ProductListDerived } from '../../../components/demos/ProductList.tsx';
 
-> 작성 중인 글입니다. 내용은 계속 채워질 예정입니다.
-
 [태국 인터넷 은행 BankX 구축](/projects/bankx/) 프로젝트에 외주 수행사 개발자 역할로 참여하여 다양한 기능들을 구현했지만, 특히 애니메이션 관련 기능에 많은 기여를 했습니다. 원체 눈에 보이는 것을 만드는 것을 좋아했기에, 디자이너분들로부터 애니메이션 구현 요건이 나왔을 때 적극적으로 맡아서 하다 보니, 앱의 대표적인 애니메이션들을 구현하게 되었습니다.
 
 이 글은 그러한 과정에서 얻은 경험 중 하나인 *이해하기 쉬운 애니메이션 코드를 작성하고 유지보수성을 높이는 접근*에 대해 다룹니다.
@@ -38,7 +36,7 @@ import { ProductListWithEffects, ProductListDerived } from '../../../components/
       <figcaption class="mt-2 text-center text-xs text-stone-500 dark:text-stone-400">위아래 필드로 포커스를 옮길 때</figcaption>
     </figure>
   </div>
-  <figcaption class="mt-4 text-center text-sm text-stone-500 dark:text-stone-400">프로젝트에서 구현했던 Keyboard Aware ScrollView 애니메이션 예시</figcaption>
+  <figcaption class="mt-4 text-center text-sm text-stone-500 dark:text-stone-400">프로젝트에서 구현했던 Keyboard Aware Scroll View 애니메이션 예시</figcaption>
 </figure>
 
 ## 내가 만든 애니메이션 코드는 구렸다
@@ -450,9 +448,9 @@ function DragTags() {
 
 앞서 설명했다시피 애니메이션 코드는 *본질적으로 복잡*하여, 안티패턴을 제거하는 방식 등으로 쉽게 해결되는 *우발적 복잡성*에 비해 단순화하기가 까다롭습니다.
 
-좀 더 구체적인 설명을 위해 Keyboard Aware ScrollView를 예시로 들어 보겠습니다.
+좀 더 구체적인 설명을 위해 Keyboard Aware Scroll View를 예시로 들어 보겠습니다.
 
-<a href="#kasv-demo-videos" data-jump>Keyboard Aware ScrollView(이하 KASV)</a>란 키보드가 인풋 필드를 가리지 않도록 화면을 필요한 만큼 스크롤해 주는 기능을 말합니다.
+<a href="#kasv-demo-videos" data-jump>Keyboard Aware Scroll View(이하 KASV)</a>란 키보드가 인풋 필드를 가리지 않도록 화면을 필요한 만큼 스크롤해 주는 기능을 말합니다.
 
 <JumpBackButton label="읽던 곳으로 돌아가기" />
 

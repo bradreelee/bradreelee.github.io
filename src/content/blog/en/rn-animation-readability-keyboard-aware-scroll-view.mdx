@@ -1,5 +1,5 @@
 ---
-title: "Making Animation Code More Readable: A Keyboard-Aware ScrollView Case Study"
+title: "Making Animation Code More Readable: A Keyboard-Aware Scroll View Case Study"
 description: "An approach to writing animation code that is easy to understand and maintain."
 pubDate: 2026-11-28
 tags: [React Native, Animation, Readability, Maintainability]
@@ -16,8 +16,6 @@ import SimpleAnimations from '../../../components/demos/SimpleAnimations.tsx';
 import Counter from '../../../components/demos/Counter.tsx';
 import ProductCard from '../../../components/demos/ProductCard.tsx';
 import { ProductListWithEffects, ProductListDerived } from '../../../components/demos/ProductList.tsx';
-
-> This post is a work in progress. More content is coming.
 
 I joined the [BankX internet bank project in Thailand](/en/projects/bankx/) as an engineer from a contracted partner. I built many features, but contributed most to animation. I have always enjoyed building things you can see, so whenever designers brought animation requirements I volunteered for them, and ended up implementing most of the app's signature animations.
 
@@ -38,7 +36,7 @@ This post covers one lesson from that work: *an approach to writing animation co
       <figcaption class="mt-2 text-center text-xs text-stone-500 dark:text-stone-400">Moving focus to the next or previous field</figcaption>
     </figure>
   </div>
-  <figcaption class="mt-4 text-center text-sm text-stone-500 dark:text-stone-400">An example of the Keyboard Aware ScrollView animation I built in the project</figcaption>
+  <figcaption class="mt-4 text-center text-sm text-stone-500 dark:text-stone-400">An example of the Keyboard Aware Scroll View animation I built in the project</figcaption>
 </figure>
 
 ## My animation code was bad
@@ -448,9 +446,9 @@ Unit tests only guarantee that the numbers are calculated correctly, not that th
 
 As explained above, animation code is *essentially complex*, so it is harder to simplify than *accidental complexity*, which can be fixed easily by removing anti-patterns and the like.
 
-To make this more concrete, let's take a Keyboard Aware ScrollView as an example.
+To make this more concrete, let's take a Keyboard Aware Scroll View as an example.
 
-A <a href="#kasv-demo-videos" data-jump>Keyboard Aware ScrollView (KASV from here on)</a> scrolls the screen just enough that the keyboard does not cover the input field.
+A <a href="#kasv-demo-videos" data-jump>Keyboard Aware Scroll View (KASV from here on)</a> scrolls the screen just enough that the keyboard does not cover the input field.
 
 <JumpBackButton label="Back to where you were" />
 
