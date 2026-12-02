@@ -1,6 +1,7 @@
 ---
-// Plays or pauses every <video> in the closest enclosing <figure> at once.
-// Resuming restarts all of them from the beginning so they stay in sync.
+// Shared play/pause button for one or more videos. Place it inside a <figure>:
+// it controls every <video> in that figure at once. Resuming restarts all of
+// them from the beginning so several videos stay in sync.
 interface Props {
   pause: string;
   play: string;

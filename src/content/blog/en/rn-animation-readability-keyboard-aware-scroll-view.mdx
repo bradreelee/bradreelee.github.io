@@ -12,7 +12,7 @@ import Demo from '../../../components/Demo.astro';
 import Collapsible from '../../../components/Collapsible.astro';
 import Callout from '../../../components/Callout.astro';
 import JumpBackButton from '../../../components/JumpBackButton.astro';
-import VideoGroupToggle from '../../../components/VideoGroupToggle.astro';
+import VideoToggle from '../../../components/VideoToggle.astro';
 import SimpleAnimations from '../../../components/demos/SimpleAnimations.tsx';
 import Counter from '../../../components/demos/Counter.tsx';
 import ProductCard from '../../../components/demos/ProductCard.tsx';
@@ -50,10 +50,10 @@ This post covers one lesson from that work: *an approach to writing animation co
     </figure>
   </div>
   <figcaption class="mt-4 text-center text-sm text-stone-500 dark:text-stone-400">An example of the Keyboard Aware Scroll View animation I built in the project</figcaption>
-  <VideoGroupToggle pause="Pause" play="Play" />
+  <VideoToggle pause="Pause" play="Play" />
 </figure>
 
-## My animation code was bad
+## My animation code smelled
 
 On most projects, one engineer ends up owning a feature deeply, and jokes like "only you can touch that now" start going around. The animation features I owned were in the same situation. As a contractor I would eventually leave that code behind, but even setting that aside, I wanted to fix a situation where nobody else could maintain the code I wrote.
 
@@ -383,6 +383,7 @@ The two threads each provide their own state for driving the UI, `useState` and 
 <figure>
   <video src="/videos/blog/animation-readability/drag-source-of-truth.mp4" autoplay muted loop playsinline class="mx-auto w-full max-w-72 rounded-lg border border-stone-200 dark:border-stone-800" aria-label="Dragging a circle: the orange tag placed from React state lags behind, while the blue tag placed from the shared value stays attached to the circle"></video>
   <figcaption>The orange tag is positioned from a React state value, and the blue tag from a shared value. Both values are updated when the pan gesture is recognized, but they reach the screen at different times. It shows how hard it is to keep the two threads in sync.</figcaption>
+  <VideoToggle pause="Pause" play="Play" />
 </figure>
 
 <Collapsible summary="DragTags.jsx">

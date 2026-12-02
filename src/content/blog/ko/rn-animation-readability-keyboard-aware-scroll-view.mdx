@@ -12,7 +12,7 @@ import Demo from '../../../components/Demo.astro';
 import Collapsible from '../../../components/Collapsible.astro';
 import Callout from '../../../components/Callout.astro';
 import JumpBackButton from '../../../components/JumpBackButton.astro';
-import VideoGroupToggle from '../../../components/VideoGroupToggle.astro';
+import VideoToggle from '../../../components/VideoToggle.astro';
 import SimpleAnimations from '../../../components/demos/SimpleAnimations.tsx';
 import Counter from '../../../components/demos/Counter.tsx';
 import ProductCard from '../../../components/demos/ProductCard.tsx';
@@ -50,7 +50,7 @@ import { ProductListWithEffects, ProductListDerived } from '../../../components/
     </figure>
   </div>
   <figcaption class="mt-4 text-center text-sm text-stone-500 dark:text-stone-400">프로젝트에서 구현했던 Keyboard Aware Scroll View 애니메이션 예시</figcaption>
-  <VideoGroupToggle pause="일시정지" play="재생" />
+  <VideoToggle pause="일시정지" play="재생" />
 </figure>
 
 ## 내가 만든 애니메이션 코드는 구렸다
@@ -385,6 +385,7 @@ React 공식 문서에서도 이러한 패턴을 명시적으로 다루고 있�
 <figure>
   <video src="/videos/blog/animation-readability/drag-source-of-truth.mp4" autoplay muted loop playsinline class="mx-auto w-full max-w-72 rounded-lg border border-stone-200 dark:border-stone-800" aria-label="원을 드래그하면 React state로 위치를 정하는 주황 태그는 뒤처지고, shared value로 위치를 정하는 파란 태그는 원에 붙어서 따라오는 화면"></video>
   <figcaption>주황색 태그는 React 상태값으로 위치를 정했고, 파란색 태그는 shared value로 위치를 정했습니다. pan gesture를 인식할 때 두 값은 동시에 업데이트되지만, 화면에 나타나는 타이밍이 다릅니다. 두 스레드의 싱크를 맞추기 어려운 예시입니다.</figcaption>
+  <VideoToggle pause="일시정지" play="재생" />
 </figure>
 
 <Collapsible summary="DragTags.jsx">
