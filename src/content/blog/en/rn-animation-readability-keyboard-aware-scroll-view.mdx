@@ -803,6 +803,36 @@ As a result, a reader has less to keep in mind at once.
   ];
   ```
 
+## Toss's Rally
+
+While wrapping up this post, I watched [Rally, presented by Toss at SLASH 23](https://www.youtube.com/watch?v=Jq4MzgzSDEE). Rally is a motion system shared by designers and by iOS, Android and web developers. Its approach differs from mine, but parts of it overlap with the structure in this post, so here is a short comparison.
+
+### Describing motion as data
+
+Rally splits a motion into a few concepts: which element moves (the target), how it moves (an easing token, a duration, the properties that change), and in what order several motions play (one after another, together, or staggered). A designer defines a motion with these concepts, and a developer builds it with each platform's Rally library, which uses the same names. The talk also showed a tool that turns a motion made in the design tool into code for each platform.
+
+What stands out is that **what** a motion does is defined as platform-independent data, while **how** that data runs is implemented separately on each platform. The reducer in this post is split the same way. The events and effects it handles are plain data that know nothing about React Native, and turning them into an actual scroll is the shell's job.
+
+### Time known in advance, and time that is not
+
+The reason the two differ is just as clear. In Rally, what moves and when is decided before the motion plays, so it can be written declaratively, like a timetable.
+
+Keyboard avoidance does not work that way. How tall the keyboard will be, when a layout measurement will finish, and when the user will tap another field are only known while the app runs. With no timetable to write in advance, a reducer that decides what to do from the current state each time an event arrives fits this problem better.
+
+| | Rally | Keyboard avoidance reducer |
+| --- | --- | --- |
+| Time | Decided before playing | Arrives as events while running |
+| Written as | A declarative timeline | Transitions on state and events |
+| Handled as data | Motion definitions | Events, state, effects |
+
+### What data makes possible
+
+Because Rally's motion definitions are data, they can be shown in a tool or turned into another platform's code. Taking a hint from that, I made use of the fact that the reducer's inputs and outputs are data too.
+
+I added an option to the library that reports the event and the result after every reducer turn, and recorded a session of opening and closing the keyboard on a real device. Then I fed that recording back into the reducer in a test. Replaying the 87 events recorded on a Galaxy S25 in a test on my Mac produced exactly the same scroll positions the device ran, down to the decimals. That is possible because the reducer is a pure function.
+
+Now, when I find a bug on a device, I can record that session and keep it as a regression test as it is. Earlier I said edge cases can be written as an event array and kept as tests; now that array can come straight from a real device.
+
 ## Wrapping up
 
 This post records how, during a project, I grew frustrated with code I had written myself and improved it. The result is more satisfying than before, and when I handed changes to this code to an AI, the clear structure kept it from wandering as much.
