@@ -1,0 +1,65 @@
+---
+// Plays or pauses every <video> in the closest enclosing <figure> at once.
+// Resuming restarts all of them from the beginning so they stay in sync.
+interface Props {
+  pause: string;
+  play: string;
+}
+const { pause, play } = Astro.props;
+---
+
+<button
+  type="button"
+  data-video-group-toggle
+  data-label-pause={pause}
+  data-label-play={play}
+  aria-pressed="false"
+  class="mx-auto mt-3 flex items-center gap-1 rounded-full border border-stone-300 bg-white px-2.5 py-0.5 text-xs font-medium text-stone-600 hover:bg-stone-100 dark:border-stone-700 dark:bg-stone-800 dark:text-stone-300 dark:hover:bg-stone-700"
+>
+  <svg data-icon-pause xmlns="http://www.w3.org/2000/svg" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+    <rect x="14" y="4" width="4" height="16" rx="1"></rect>
+    <rect x="6" y="4" width="4" height="16" rx="1"></rect>
+  </svg>
+  <svg data-icon-play class="hidden" xmlns="http://www.w3.org/2000/svg" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+    <polygon points="6 3 20 12 6 21 6 3"></polygon>
+  </svg>
+  <span data-label>{pause}</span>
+</button>
+
+<script>
+  for (const button of document.querySelectorAll<HTMLButtonElement>('[data-video-group-toggle]')) {
+    const videos = Array.from(button.closest('figure')?.querySelectorAll('video') ?? []);
+    const label = button.querySelector('[data-label]');
+    const pauseIcon = button.querySelector('[data-icon-pause]');
+    const playIcon = button.querySelector('[data-icon-play]');
+
+    const render = (playing: boolean) => {
+      button.setAttribute('aria-pressed', String(!playing));
+      if (label) label.textContent = playing ? button.dataset.labelPause! : button.dataset.labelPlay!;
+      pauseIcon?.classList.toggle('hidden', !playing);
+      playIcon?.classList.toggle('hidden', playing);
+    };
+
+    // Respect the OS "reduce motion" setting by starting paused.
+    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+      for (const video of videos) {
+        video.autoplay = false;
+        video.pause();
+      }
+      render(false);
+    }
+
+    button.addEventListener('click', () => {
+      const playing = videos.some((video) => !video.paused);
+      if (playing) {
+        for (const video of videos) video.pause();
+      } else {
+        for (const video of videos) {
+          video.currentTime = 0;
+          void video.play();
+        }
+      }
+      render(!playing);
+    });
+  }
+</script>
