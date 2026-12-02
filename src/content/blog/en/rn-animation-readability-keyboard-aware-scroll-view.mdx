@@ -17,6 +17,18 @@ import Counter from '../../../components/demos/Counter.tsx';
 import ProductCard from '../../../components/demos/ProductCard.tsx';
 import { ProductListWithEffects, ProductListDerived } from '../../../components/demos/ProductList.tsx';
 
+<div class="tldr">
+
+**TL;DR**
+
+- Other people struggled to maintain the animation code I wrote, so instead of blaming my skill, I broke the problem down into concrete causes.
+- Animation code is hard to read because on top of state transitions, you have to track temporal relationships, spatial relationships, and concurrency at once.
+- In React Native, the JS thread and the UI thread each hold their own state, and tests cannot guarantee visual results, which makes maintenance even harder.
+- I modeled a Keyboard Aware Scroll View as an event-driven state machine with 3 states and 8 transitions, and gathered all decision logic into a single pure reducer.
+- As a result, there is less to keep in your head at once, and the reducer can be tested with event sequences without running the app. Visual correctness still has to be checked by hand.
+
+</div>
+
 I joined the [BankX internet bank project in Thailand](/en/projects/bankx/) as an engineer from a contracted partner. I built many features, but contributed most to animation. I have always enjoyed building things you can see, so whenever designers brought animation requirements I volunteered for them, and ended up implementing most of the app's signature animations.
 
 This post covers one lesson from that work: *an approach to writing animation code that is easy to understand and maintain.*
