@@ -788,7 +788,7 @@ Earlier we split the reasons animation code is hard to read and hard to maintain
 
 ### Why the animation code was hard to read
 
-- **Temporal relations:** just as requests and responses can come back out of order in async code, keyboard frames, focus moves and layout measurements arrive in a different order every time. The reducer takes every change as an event, as data, and handles them one at a time, so a reader only follows "what happens when this event reaches this state". Orders that tangle, such as a measurement that comes back late, are handled by an explicit rule, the `requestId`.
+- **Temporal relations:** just as requests and responses can come back out of order in async code, keyboard frames, focus moves and layout measurements can happen in a different order every time. In the reducer pattern each of these changes is modeled as its own event with its own handler function, so both reading and maintaining the code can focus on "what happens when this event reaches this state".
 - **Spatial relations:** how much the keyboard covers a field and how much further the content can scroll used to be things you had to picture on screen. The reducer receives them as measured numbers (field position, keyboard height, content height) and works them out in one set of geometry functions.
 - **Concurrency:** decisions are made only by the reducer on the UI thread; the JS thread only delivers measurements as events. There is no need to picture two threads changing the same value at once.
 - **Dependencies between states:** in the naive version, a combination of flags implicitly said which situation we were in. The reducer makes those combinations explicit as three states and eight transitions.
