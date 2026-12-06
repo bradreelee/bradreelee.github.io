@@ -9,3 +9,24 @@ links:
   - { label: "App Store", href: "https://apps.apple.com/kr/app/%EC%95%84%EB%AA%A8%EB%A7%81-amoring/id6504471622" }
   - { label: "Google Play", href: "https://play.google.com/store/apps/details?id=com.socialpoint.amoring2&hl=en" }
 ---
+
+## 화면
+
+<div class="not-prose grid grid-cols-2 gap-x-3 gap-y-6 sm:grid-cols-4">
+<figure class="m-0">
+<video src="/videos/projects/amoring-v2-rebuild/meetnow-match.mp4" autoplay muted loop playsinline class="w-full rounded-lg border border-stone-200 dark:border-stone-800" aria-label="주변 사람에게 좋아요를 보내 매칭되는 과정"></video>
+<figcaption class="mt-2 text-center text-xs text-stone-500 dark:text-stone-400">주변 사람에게 좋아요를 보내 매칭되는 과정</figcaption>
+</figure>
+<figure class="m-0">
+<video src="/videos/projects/amoring-v2-rebuild/checkin.mp4" autoplay muted loop playsinline class="w-full rounded-lg border border-stone-200 dark:border-stone-800" aria-label="장소에 체크인하고 같은 공간의 사람을 둘러보는 화면"></video>
+<figcaption class="mt-2 text-center text-xs text-stone-500 dark:text-stone-400">장소에 체크인하고 같은 공간의 사람을 둘러보는 화면</figcaption>
+</figure>
+<figure class="m-0">
+<video src="/videos/projects/amoring-v2-rebuild/superlike-chat.mp4" autoplay muted loop playsinline class="w-full rounded-lg border border-stone-200 dark:border-stone-800" aria-label="슈퍼 라이크 메시지로 대화를 시작하는 과정"></video>
+<figcaption class="mt-2 text-center text-xs text-stone-500 dark:text-stone-400">슈퍼 라이크 메시지로 대화를 시작하는 과정</figcaption>
+</figure>
+<figure class="m-0">
+<video src="/videos/projects/amoring-v2-rebuild/chat-conversation.mp4" autoplay muted loop playsinline class="w-full rounded-lg border border-stone-200 dark:border-stone-800" aria-label="매칭된 상대와 채팅하는 화면"></video>
+<figcaption class="mt-2 text-center text-xs text-stone-500 dark:text-stone-400">매칭된 상대와 채팅하는 화면</figcaption>
+</figure>
+</div>
