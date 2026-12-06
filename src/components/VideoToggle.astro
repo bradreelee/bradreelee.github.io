@@ -1,7 +1,7 @@
 ---
 // Shared play/pause button for one or more videos. Place it inside a <figure>:
-// it controls every <video> in that figure at once. Resuming restarts all of
-// them from the beginning so several videos stay in sync.
+// it controls every <video> in that figure at once. With several videos,
+// resuming restarts all of them from the beginning so they stay in sync.
 interface Props {
   pause: string;
   play: string;
@@ -56,7 +56,8 @@ const { pause, play } = Astro.props;
         for (const video of videos) video.pause();
       } else {
         for (const video of videos) {
-          video.currentTime = 0;
+          // Restart only to keep several videos in sync; a lone video resumes where it stopped.
+          if (videos.length > 1) video.currentTime = 0;
           void video.play();
         }
       }

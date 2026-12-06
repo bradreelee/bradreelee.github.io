@@ -23,7 +23,7 @@ const timeline = defineCollection({
 
 // Projects done inside an organization. `org` is the timeline slug (file name).
 const projects = defineCollection({
-  loader: glob({ pattern: '**/*.md', base: './src/content/projects' }),
+  loader: glob({ pattern: '**/*.{md,mdx}', base: './src/content/projects' }),
   schema: z.object({
     title: z.string(),
     org: z.string(),
