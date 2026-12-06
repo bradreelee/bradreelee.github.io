@@ -1,0 +1,43 @@
+---
+// Comments and reactions for a blog post, backed by GitHub Discussions through giscus.
+// The thread is keyed by the post slug, so the Korean and English versions share one thread.
+// IDs come from https://giscus.app for bradreelee/bradreelee.github.io.
+import type { Lang } from '../i18n';
+
+interface Props {
+  term: string;
+  lang: Lang;
+}
+const { term, lang } = Astro.props;
+
+const REPO = 'bradreelee/bradreelee.github.io';
+const REPO_ID = 'R_kgDOPW_37w';
+const CATEGORY = 'Announcements';
+const CATEGORY_ID = 'DIC_kwDOPW_3784DMzaC';
+---
+
+{
+  CATEGORY_ID && (
+    <section class="mt-16 border-t border-stone-200 pt-10 dark:border-stone-800">
+      <script
+        is:inline
+        src="https://giscus.app/client.js"
+        data-repo={REPO}
+        data-repo-id={REPO_ID}
+        data-category={CATEGORY}
+        data-category-id={CATEGORY_ID}
+        data-mapping="specific"
+        data-term={term}
+        data-strict="1"
+        data-reactions-enabled="1"
+        data-emit-metadata="0"
+        data-input-position="top"
+        data-theme="preferred_color_scheme"
+        data-lang={lang}
+        data-loading="lazy"
+        crossorigin="anonymous"
+        async
+      />
+    </section>
+  )
+}

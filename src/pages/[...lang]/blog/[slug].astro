@@ -3,6 +3,7 @@ import { render } from 'astro:content';
 import 'katex/dist/katex.min.css';
 import Layout from '../../../layouts/Layout.astro';
 import Tags from '../../../components/Tags.astro';
+import Giscus from '../../../components/Giscus.astro';
 import { getPosts, getProjects, slugOf, slugsIn, fmtDate, type Post } from '../../../lib/line';
 import { ui, localize, otherLang, langParams, type Lang } from '../../../i18n';
 
@@ -44,6 +45,7 @@ const translated = (await slugsIn('blog', otherLang(lang))).has(slug);
     <div class="prose prose-stone mt-10 max-w-none dark:prose-invert prose-code:before:content-none prose-code:after:content-none">
       <Content />
     </div>
+    <Giscus term={`blog/${slug}`} lang={lang} />
   </article>
 </Layout>
 
