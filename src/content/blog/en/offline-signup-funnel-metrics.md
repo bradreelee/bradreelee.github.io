@@ -6,17 +6,6 @@ tags: [metric-driven improvement, sign-up funnel, offline marketing]
 project: amoring-v2-rebuild
 ---
 
-<div class="tldr">
-
-**TL;DR**
-
-- Removing mandatory identity verification (PASS) from sign-up at offline events and switching to SMS sign-up raised sign-ups per offline marketing session from 12.5 to 31.9, but verification fell from 100% to 23.8%.
-- A diagnosis showed the prize was tied to "sign-up complete", so people who got the prize had no reason to stay in the app.
-- Moving to indoor bars and giving the prize only after verification raised verified users per offline marketing session from 7.6 to 22.4, about 3x.
-- Retention and first messages did not move, and churn reasons exposed a density problem ("too few people nearby") that led us to rethink the strategy.
-
-</div>
-
 Amoring is a location-based dating app that connects people who are in the same place. By the nature of a dating app, matches only happen when there are enough users, so from September 2026 we partnered with a few bars and clubs in Itaewon to start gathering users. For convenience, I will call going out to Itaewon and recruiting users in person "offline marketing".
 
 Offline marketing ran for about two and a half months, from the first event on September 2 to November 21, mostly on Fridays and Saturdays from 10 p.m. to around 2 a.m. For the first time I stepped out of the "developer" role I had at my desk and took the product I built onto the street. The experience made my heart race, and it also let me look coldly at the whole year of 2026 that I had poured into this. I am writing it down so that this valuable experience does not fade into a "those were the days" memory.
