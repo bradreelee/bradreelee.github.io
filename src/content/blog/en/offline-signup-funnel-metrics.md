@@ -1,6 +1,6 @@
 ---
-title: More sign-ups, broken verification - fixing an offline sign-up funnel with metrics
-description: Lowering the sign-up barrier at offline events grew sign-ups but dropped identity verification to 23.8%. This post covers how a diagnosis found the cause, how changing the reward condition tripled verified users per event night from 7.6 to 22.4, and the next problem that surfaced.
+title: Improving the onboarding funnel with metrics
+description: How we used data to improve onboarding funnel metrics while recruiting Amoring's first users.
 pubDate: 2026-12-09
 tags: [metric-driven improvement, sign-up funnel, offline marketing]
 project: amoring-v2-rebuild
@@ -96,6 +96,7 @@ Location-based matching needs density: enough users in the same place. Growing s
 
 ## Limits of this analysis
 
+- The sample is very small. There have been 628 sign-ups since launch, and the stages compared here had only 25, 223, and 277 sign-ups. We did not test whether the differences are statistically significant; the numbers only show direction.
 - One event night's cohort is a few dozen people, so every rate is shown with its fraction.
 - Venue, weekday, season, and staffing all changed between ② and ③. The rise in verification cannot be attributed to the prize condition alone.
 - Verification counts reflect status at query time. Cohort ③ still has time to verify, so its number may rise slightly.
