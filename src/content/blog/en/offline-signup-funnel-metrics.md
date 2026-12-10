@@ -17,7 +17,7 @@ project: amoring-v2-rebuild
 
 </div>
 
-Amoring is a dating app that matches people in the same place. Matching only happens when enough users are in the same venue, so from September 2026 we ran offline sign-up events every Friday and Saturday night in a bar and club district.
+Amoring is a dating app that matches people in the same place. By the nature of a dating app, matches only happen when there are enough users, so from September 2026 we partnered with a few bars and clubs in Itaewon to start gathering users.
 
 This post records what we changed in that funnel, what improved, and what did not, based on the metrics.
 
