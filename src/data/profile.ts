@@ -7,7 +7,7 @@ const shared = {
   skills: ['React Native', 'React', 'TypeScript', 'Flutter', 'Reanimated', 'Tailwind CSS'],
   links: [
     { label: 'GitHub', href: 'https://github.com/bradreelee' },
-    { label: 'LinkedIn', href: 'https://www.linkedin.com/in/chan-yong-lee-40939b1a0/' },
+    { label: 'LinkedIn', href: 'https://www.linkedin.com/in/chanyong-lee/' },
   ],
 };
 
