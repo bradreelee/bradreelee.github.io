@@ -9,6 +9,11 @@ import { promisify } from 'node:util';
 const run = promisify(execFile);
 import { extname, join, normalize } from 'node:path';
 
+// PDF 안의 링크가 임시 서버 주소가 되지 않도록 <a> 의 상대 경로를 배포 주소로 바꾼다.
+const site = 'https://bradreelee.github.io';
+const absolutizeLinks = (html) =>
+  html.replace(/<a\b[^>]*>/g, (tag) => tag.replace(/\bhref="\/(?!\/)/, `href="${site}/`));
+
 const root = new URL('../dist/', import.meta.url).pathname;
 const outDir = new URL('../pdf/', import.meta.url).pathname;
 const chrome = [
@@ -24,7 +29,8 @@ const server = createServer(async (req, res) => {
   let path = normalize(decodeURIComponent(new URL(req.url, 'http://x').pathname));
   if (path.endsWith('/')) path += 'index.html';
   try {
-    const body = await readFile(join(root, path));
+    let body = await readFile(join(root, path));
+    if (extname(path) === '.html') body = absolutizeLinks(body.toString('utf8'));
     res.writeHead(200, { 'content-type': types[extname(path)] ?? 'application/octet-stream' });
     res.end(body);
   } catch {
