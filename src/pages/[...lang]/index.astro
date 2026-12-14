@@ -32,6 +32,9 @@ const links = [{ label: 'Email', href: `mailto:${profile.email}` }, ...profile.l
           </a>
         ))
       }
+      <button type="button" id="save-pdf" class="cursor-pointer underline decoration-stone-300 underline-offset-4 hover:decoration-stone-800 print:hidden dark:hover:decoration-stone-200">
+        {t.savePdf}
+      </button>
     </nav>
   </header>
 
@@ -55,7 +58,7 @@ const links = [{ label: 'Email', href: `mailto:${profile.email}` }, ...profile.l
       <section class="mt-20" aria-labelledby="posts">
         <div class="mb-6 flex items-baseline justify-between">
           <h2 id="posts" class="text-sm font-semibold uppercase tracking-widest text-stone-500">Writing</h2>
-          <a href={localize(lang, '/blog/')} class="text-sm text-stone-500 underline-offset-4 hover:underline">{t.blog.all}</a>
+          <a href={localize(lang, '/blog/')} class="text-sm text-stone-500 underline-offset-4 hover:underline print:hidden">{t.blog.all}</a>
         </div>
         <ul class="space-y-6">
           {posts.map((p) => (
@@ -74,3 +77,7 @@ const links = [{ label: 'Email', href: `mailto:${profile.email}` }, ...profile.l
     )
   }
 </Layout>
+
+<script>
+  document.getElementById('save-pdf')?.addEventListener('click', () => window.print());
+</script>

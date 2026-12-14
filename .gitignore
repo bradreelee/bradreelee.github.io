@@ -31,3 +31,6 @@ pnpm-debug.log*
 
 # private drafts (not published)
 drafts/
+
+# generated PDFs
+pdf/
