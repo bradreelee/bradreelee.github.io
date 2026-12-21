@@ -1,0 +1,243 @@
+---
+title: "What Do We Mean by Rendering?"
+description: "The difference between React's rendering and the browser's rendering (layout, paint and composite), and how it affects animation performance."
+pubDate: 2026-12-21
+tags: [Rendering Performance, Animation, React]
+draft: false
+---
+
+import Demo from "../../../components/Demo.astro";
+import Callout from "../../../components/Callout.astro";
+import MainThreadBlock from "../../../components/demos/MainThreadBlock.tsx";
+import ReactRenderCommit from "../../../components/figures/ReactRenderCommit.astro";
+import FrameTimeline from "../../../components/figures/FrameTimeline.astro";
+import LayerStack from "../../../components/figures/LayerStack.astro";
+
+The word "rendering" shows up in many fields. YouTubers sometimes post notices like "Upload delayed due to a rendering error." A friend who does 3D design might say "I left it rendering." And if you have worked with React, you have run into the word more times than you can count.
+
+The word is used in many ways, but at its core rendering is **the process of turning a description of what to show into the actual thing shown**.
+
+<figure class="not-prose my-8">
+  <div class="grid gap-6 rounded-2xl border border-stone-200 p-3 sm:grid-cols-2 sm:gap-3 sm:p-4 dark:border-stone-800">
+    <div>
+      <img
+        src="/images/blog/rendering-performance/before-wireframe.webp"
+        alt="A 3D car model shown as a wireframe"
+        loading="lazy"
+        class="aspect-[4/3] w-full rounded-xl object-cover"
+      />
+      <p class="mt-4 text-lg font-semibold text-stone-900 dark:text-stone-100">
+        Before rendering
+      </p>
+      <p class="mt-1 text-sm text-stone-500 dark:text-stone-400">
+        Data such as vertices, coordinates, materials, lights and a camera
+      </p>
+    </div>
+    <div>
+      <img
+        src="/images/blog/rendering-performance/after-render.webp"
+        alt="A rendered blue car with lighting and materials applied"
+        loading="lazy"
+        class="aspect-[4/3] w-full rounded-xl object-cover"
+      />
+      <p class="mt-4 text-lg font-semibold text-stone-900 dark:text-stone-100">
+        After rendering
+      </p>
+      <p class="mt-1 text-sm text-stone-500 dark:text-stone-400">
+        An image made of countless pixels, each with a color value
+      </p>
+    </div>
+  </div>
+  <figcaption class="mt-3 text-sm text-stone-500 dark:text-stone-400">
+    Rendering turns a description of "what to draw" into "the screen you actually see."
+  </figcaption>
+</figure>
+
+## Rendering in React
+
+React works with a Virtual DOM. When an application updates from a before state to an after state, the Virtual DOM that describes the before state has to be updated. To do that, React calls the many (function) components we wrote, starting from the top node of the Virtual DOM. When this recursive call finishes, React has a Virtual DOM that reflects the after state. React then compares the before and after Virtual DOMs and "commits" the differences, using browser APIs so they appear on the user's screen.
+
+<ReactRenderCommit lang="en" />
+
+Many optimizations can happen along the way, but rendering in React is the process in which the function components we wrote (a description of what to show) are applied, or committed, to the browser (turned into the actual thing shown). Put even more simply, it is fair to think of one call of a function component as one render.
+
+### Rendering optimizations in React
+
+Because React defines rendering this way, React's rendering optimizations aim to make this process lighter:
+
+- `React.memo` skips rendering a component when its props have not changed by shallow comparison.
+- `useMemo` lets a function component skip a specific calculation, depending on its dependencies, when the component renders (that is, when it is called).
+- `useCallback` returns the function created in the previous render when the dependencies have not changed. Because the function keeps the same reference, a `React.memo` component that receives it as a prop can skip rendering.
+
+In other words, these optimize only "the rendering that React handles." React's rendering happens inside JavaScript, so React's rendering optimizations aim to reduce JavaScript work.
+
+## Rendering in the browser
+
+Seen from the browser instead of React, one round of rendering covers a longer process:
+
+<FrameTimeline lang="en" />
+
+After React commits, the following steps run:
+
+- **Style**: Based on the changed DOM and CSS, the browser works out which CSS rules finally apply to each DOM element.
+- **Layout**: Based on the computed styles, it calculates the size and position of each DOM element. When one element changes size, the positions of its siblings and parents may need to be recalculated too.
+- **Paint**: It builds a list of drawing commands that says in what order to draw text, colors, borders, shadows and so on; in other words, where to draw what and how. These commands are later rasterized into a bitmap for each layer. Put simply, this is where the color of each pixel is decided.
+- **Composite**: It stacks the layers in the right order and position to produce the final screen. This step runs on the compositor thread and the GPU, not the main thread.
+
+<LayerStack lang="en" />
+
+### The main thread and the compositor thread
+
+Looking a little more closely at which thread runs each step:
+
+- **Main thread (CPU)**: JavaScript execution (React's render and commit), Style, Layout and generating Paint commands all run here.
+- **Compositor thread and GPU**: These move or rotate layers that are already drawn (`transform`) and change their opacity (`opacity`) while compositing.
+
+There is only one main thread, and it has a lot to do. It has to run React, parse network responses and run event handlers. While it does those things, it cannot run Layout or Paint. The compositor thread, on the other hand, can keep working on its own even while the main thread is busy.
+
+Once you understand this, you can pick the right optimization strategy for each situation.
+
+## Optimizing the whole rendering pipeline
+
+As the [browser rendering pipeline figure](#frame-timeline) shows, optimizing only React's rendering optimizes just one part of the browser's rendering pipeline.
+For React's rendering, developers cut the work themselves with tools like `React.memo`, `useMemo` and `useCallback`, introduced above.
+The other steps of the browser's pipeline, however, are not something developers optimize directly.
+
+The browser has already optimized each of those steps to a large extent.
+What developers should focus on is which style properties to change for the visual effect they want, so that the browser does as little work as possible.
+
+When you want to "move" a DOM element, you can get there by changing several different CSS properties. But the amount of rendering work depends on which property you change.
+
+- **Properties that rerun from Layout**: Properties that affect an element's size or position, such as `width`, `height`, `top`, `left`, `margin`, `padding` and `font-size`. When one of these changes, the browser recalculates from Layout and then runs Paint and Composite again. This is the most expensive of the three paths.
+- **Properties that rerun from Paint**: Properties that change only how an element looks while keeping its size and position, such as `color`, `background-color`, `box-shadow` and `border-color`. Layout is skipped, but the changed area has to be redrawn, so Paint and Composite still run.
+- **Properties that rerun only Composite**: `transform` and `opacity` are the main examples. If the element is on its own layer, the browser does not redraw that layer's bitmap; it only changes its position or opacity while compositing. Both Layout and Paint are skipped, and the work runs on the compositor thread.
+
+<Callout icon="📌">
+
+Changing `transform` does not change an element's position in the layout. To the browser, it is "placing a picture it already drew somewhere else," so it does not need to recalculate the positions of the surrounding elements.
+
+</Callout>
+
+### A real example: animation
+
+An animation changes elements on screen a little every frame until they reach the final state. On a 60 Hz display, the time available to draw one frame without stutter is 16.7 ms.
+
+So which property you animate makes a big difference to performance:
+
+<Demo
+  label="Live preview"
+  caption="Press the button and only the box moved with left stops for one second. The box moved with transform runs on the compositor thread, so it keeps moving."
+>
+  <MainThreadBlock client:visible lang="en" />
+</Demo>
+
+In a simple animation like this one, changing `transform` goes through the Composite step only. That step runs on a separate thread, so blocking the main thread for a moment does not affect the animation.
+Changing `left`, on the other hand, reruns most of the browser's rendering pipeline, and much of it runs on the main thread.
+
+Understanding the browser's rendering pipeline is a starting point for understanding performance optimization.
+
+<Callout icon="⚠️">
+
+Things are a little different when JavaScript changes `element.style.transform` directly every frame. The JavaScript that calculates the value and the Style calculation still run on the main thread, so the animation stops when the main thread is blocked. Even so, Layout and Paint are skipped, so the cost per frame is much lower than changing `left`.
+
+</Callout>
+
+### Comparing in the Performance panel
+
+To see the difference yourself, use Chrome DevTools.
+
+1. Record in the **Performance panel** while the animation runs. When the box moves with `left`, purple **Layout** blocks and green **Paint** blocks repeat every frame. When it moves with `transform`, these blocks disappear and the main thread has nothing left to do.
+
+<figure class="not-prose my-8">
+  <div class="grid gap-5 rounded-2xl border border-stone-200 p-3 sm:p-4 dark:border-stone-800">
+    <div>
+      <p class="mb-2 text-sm font-semibold text-stone-900 dark:text-stone-100">Moving with <code>left</code></p>
+      <img
+        src="/images/blog/rendering-performance/devtools-perf-left.webp"
+        alt="A Performance panel recording of the left animation, with purple Layout and green Paint blocks repeating every frame"
+        loading="lazy"
+        class="w-full rounded-lg border border-stone-200 dark:border-stone-800"
+      />
+    </div>
+    <div>
+      <p class="mb-2 text-sm font-semibold text-stone-900 dark:text-stone-100">Moving with <code>transform</code></p>
+      <img
+        src="/images/blog/rendering-performance/devtools-perf-transform.webp"
+        alt="A Performance panel recording of the transform animation, where frames keep being drawn but the Main track is empty"
+        loading="lazy"
+        class="w-full rounded-lg border border-stone-200 dark:border-stone-800"
+      />
+    </div>
+  </div>
+  <figcaption class="mt-3 text-sm text-stone-500 dark:text-stone-400">
+    With <code>left</code>, Layout and Paint repeat on the main thread every frame. With <code>transform</code>, the main thread stays empty. Recorded with the CPU slowed down 20× so the blocks are easy to see.
+  </figcaption>
+</figure>
+
+2. Turn on **Paint flashing** in the **Rendering tab**, and areas that get repainted flash green. With the `left` animation, the box flashes the whole time it moves. With the `transform` animation, it does not flash.
+
+<figure class="not-prose my-8">
+  <div class="grid gap-5 rounded-2xl border border-stone-200 p-3 sm:p-4 dark:border-stone-800">
+    <div>
+      <img
+        src="/images/blog/rendering-performance/devtools-paint-flashing-left.webp"
+        alt="With Paint flashing on, the path of the left box is painted green"
+        loading="lazy"
+        class="w-full rounded-lg border border-stone-200 dark:border-stone-800"
+      />
+    </div>
+    <div>
+      <img
+        src="/images/blog/rendering-performance/devtools-paint-flashing-transform.webp"
+        alt="With Paint flashing on, no green appears on the transform box"
+        loading="lazy"
+        class="w-full rounded-lg border border-stone-200 dark:border-stone-800"
+      />
+    </div>
+  </div>
+  <figcaption class="mt-3 text-sm text-stone-500 dark:text-stone-400">
+    The <code>left</code> box flashes green wherever it goes, while the <code>transform</code> box is not repainted even as it moves.
+  </figcaption>
+</figure>
+
+3. Turn on **Layer borders** in the same tab to see, by their borders, which elements have been split into their own layers.
+
+<figure class="not-prose my-8">
+  <div class="rounded-2xl border border-stone-200 p-3 sm:p-4 dark:border-stone-800">
+    <img
+      src="/images/blog/rendering-performance/devtools-layer-borders.webp"
+      alt="With Layer borders on, only the transform box has an orange layer border"
+      loading="lazy"
+      class="w-full rounded-lg border border-stone-200 dark:border-stone-800"
+    />
+  </div>
+  <figcaption class="mt-3 text-sm text-stone-500 dark:text-stone-400">
+    Only the <code>transform</code> box gets its own orange border, which means it is on a separate layer. The outermost border is the root layer that holds the whole page.
+  </figcaption>
+</figure>
+
+### translate is not always fast
+
+For `transform` to be handled by Composite alone, the element has to be on its own layer. This is called layer promotion. The browser may promote an element automatically when a `transform` animation starts, or the developer can hint at it ahead of time with `will-change: transform`.
+
+Each layer keeps its own bitmap, the size of the element, in GPU memory. For example, at 4 bytes per pixel a 1000×1000 px element takes about 4 MB, and several times that on a high-density display. So if you create layers carelessly, for example by putting `will-change` on every item in a list, memory use grows and compositing gets more expensive, which can make things slower. On mobile devices this problem shows up sooner.
+
+It is best to apply `will-change` only to elements that are about to animate, and only for as long as they need it.
+
+Also, `transform` does not change the layout, so UI like an accordion needs a different optimization approach.
+
+## In React Native
+
+The same structure appears in React Native. Setting `useNativeDriver: true` in React Native's `Animated` API runs the animation on the native UI thread instead of the JS thread. But this option only works for properties that do not affect layout, such as `transform` and `opacity`. Changing layout properties such as `width`, `height` and `top` requires the Yoga layout engine to recalculate.
+
+With Reanimated, you can animate layout properties on the UI thread as well. Even so, the cost of recalculating layout every frame is still there. So, just as on the web, it pays to express animations with `transform` and `opacity` whenever you can.
+
+## Summary
+
+- React's re-render optimizations reduce the time JavaScript runs on the main thread. They do not touch the cost of the Style, Layout, Paint and Composite steps the browser runs after the DOM changes.
+- Layout and Paint run on the main thread; Composite runs on the compositor thread and the GPU.
+- Properties that change position, like `left` and `top`, rerun everything from Layout every frame, and the animation stops when the main thread is blocked.
+- `transform` and `opacity` rerun only Composite, so the cost per frame is low, and when implemented as CSS animations they stay smooth even while the main thread is busy.
+- However, too many layers increase memory cost, and `transform` has the limitation that it is not reflected in layout.
+
+When building a simple website with React, thinking about React's rendering alone is enough. But if you want to deliver the best UX, you need to approach it with the whole rendering pipeline in mind.

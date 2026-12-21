@@ -9,6 +9,34 @@ interface Node {
   parent?: string;
 }
 
+interface Props {
+  lang?: 'ko' | 'en';
+}
+const { lang = 'ko' } = Astro.props;
+
+const text = {
+  ko: {
+    beforeSub: '이전 렌더링 결과',
+    afterSub: '컴포넌트를 다시 호출한 결과',
+    domTitle: '실제 DOM',
+    domSub: '바뀐 노드만 갱신',
+    aria: 'before Virtual DOM과 after Virtual DOM을 비교한 뒤, 바뀐 Item 2 노드만 실제 DOM에 커밋하는 과정',
+    diff: '비교',
+    commit: '커밋',
+    caption: 'React는 컴포넌트를 다시 호출해서 after 트리를 만들고, before 트리와 비교해서 달라진 노드만 실제 DOM에 반영합니다.',
+  },
+  en: {
+    beforeSub: 'Result of the last render',
+    afterSub: 'Result of calling components again',
+    domTitle: 'Real DOM',
+    domSub: 'Only changed nodes are updated',
+    aria: 'Comparing the before and after Virtual DOM, then committing only the changed Item 2 node to the real DOM',
+    diff: 'diff',
+    commit: 'commit',
+    caption: 'React calls the components again to build the after tree, compares it with the before tree, and applies only the nodes that changed to the real DOM.',
+  },
+}[lang];
+
 const W = 70; // node box width
 const H = 28; // node box height
 
@@ -27,7 +55,7 @@ const columns = [
     x: 0,
     y: 0,
     title: 'before Virtual DOM',
-    sub: '이전 렌더링 결과',
+    sub: text.beforeSub,
     labels: { root: '<App>', a: '<Header>', a1: '<Title>', b: '<List>', b1: '<Item 1>', b2: '<Item 2>' },
     mono: false,
     changed: null as string | null,
@@ -36,7 +64,7 @@ const columns = [
     x: 300,
     y: 0,
     title: 'after Virtual DOM',
-    sub: '컴포넌트를 다시 호출한 결과',
+    sub: text.afterSub,
     labels: { root: '<App>', a: '<Header>', a1: '<Title>', b: '<List>', b1: '<Item 1>', b2: '<Item 2>' },
     mono: false,
     changed: 'b2',
@@ -44,8 +72,8 @@ const columns = [
   {
     x: 160,
     y: 270,
-    title: '실제 DOM',
-    sub: '바뀐 노드만 갱신',
+    title: text.domTitle,
+    sub: text.domSub,
     labels: { root: 'div', a: 'header', a1: 'h1', b: 'ul', b1: 'li', b2: 'li' },
     mono: true,
     changed: 'b2',
@@ -61,7 +89,7 @@ const byId = Object.fromEntries(shape.map((n) => [n.id, n]));
       viewBox="0 0 540 510"
       class="mx-auto h-auto w-full max-w-[580px]"
       role="img"
-      aria-label="before Virtual DOM과 after Virtual DOM을 비교한 뒤, 바뀐 Item 2 노드만 실제 DOM에 커밋하는 과정"
+      aria-label={text.aria}
     >
       <defs>
         <marker id="rrc-arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
@@ -127,14 +155,14 @@ const byId = Object.fromEntries(shape.map((n) => [n.id, n]));
 
       <!-- before ↔ after: compare -->
       <line x1="232" y1="140" x2="268" y2="140" class="stroke-stone-400 dark:stroke-stone-500" stroke-width="1.5" marker-start="url(#rrc-arrow)" marker-end="url(#rrc-arrow)" />
-      <text x="250" y="128" text-anchor="middle" class="fill-stone-500 text-[12px] font-medium dark:fill-stone-400">비교</text>
+      <text x="250" y="128" text-anchor="middle" class="fill-stone-500 text-[12px] font-medium dark:fill-stone-400">{text.diff}</text>
 
       <!-- after → DOM: commit -->
       <line x1="410" y1="238" x2="340" y2="276" class="stroke-stone-400 dark:stroke-stone-500" stroke-width="1.5" marker-end="url(#rrc-arrow)" />
-      <text x="384" y="270" class="fill-stone-500 text-[12px] font-medium dark:fill-stone-400">커밋</text>
+      <text x="384" y="270" class="fill-stone-500 text-[12px] font-medium dark:fill-stone-400">{text.commit}</text>
     </svg>
   </div>
   <figcaption class="mt-3 text-sm text-stone-500 dark:text-stone-400">
-    React는 컴포넌트를 다시 호출해서 after 트리를 만들고, before 트리와 비교해서 달라진 노드만 실제 DOM에 반영합니다.
+    {text.caption}
   </figcaption>
 </figure>

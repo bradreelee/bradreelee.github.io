@@ -3,22 +3,44 @@
 // debugger (or Chrome DevTools' Layers panel). A checkbox toggles between the
 // exploded view and the flattened page the user actually sees. CSS only.
 
+interface Props {
+  lang?: 'ko' | 'en';
+}
+const { lang = 'ko' } = Astro.props;
+
+const text = {
+  ko: {
+    names: ['루트 레이어', '움직이는 상자', '고정 헤더'],
+    root: '본문, 이미지, 배경처럼 대부분의 요소',
+    box: 'transform 애니메이션 중이거나 will-change: transform',
+    toggle: '레이어 펼치기',
+    caption: '브라우저는 페이지를 여러 레이어로 나누어 각각 래스터화한 뒤, Composite 단계에서 겹쳐 한 장의 화면으로 만듭니다.',
+  },
+  en: {
+    names: ['Root layer', 'Moving box', 'Fixed header'],
+    root: 'Most elements, such as text, images and backgrounds',
+    box: 'Running a transform animation, or will-change: transform',
+    toggle: 'Explode layers',
+    caption: 'The browser splits the page into layers, rasterizes each one, and stacks them into a single screen in the Composite step.',
+  },
+}[lang];
+
 const layers = [
   {
     n: 1,
-    name: '루트 레이어',
-    reason: '본문, 이미지, 배경처럼 대부분의 요소',
+    name: text.names[0],
+    reason: text.root,
     swatch: 'bg-stone-400',
   },
   {
     n: 2,
-    name: '움직이는 상자',
-    reason: 'transform 애니메이션 중이거나 will-change: transform',
+    name: text.names[1],
+    reason: text.box,
     swatch: 'bg-emerald-500',
   },
   {
     n: 3,
-    name: '고정 헤더',
+    name: text.names[2],
     reason: 'position: fixed',
     swatch: 'bg-sky-500',
   },
@@ -29,7 +51,7 @@ const layers = [
   <div class="layer-stack relative overflow-hidden rounded-2xl border border-stone-200 dark:border-stone-800">
     <label class="absolute top-3 right-3 z-10 flex cursor-pointer items-center gap-2 rounded-full bg-stone-100 px-3 py-1.5 text-xs font-medium text-stone-600 select-none dark:bg-stone-800 dark:text-stone-300">
       <input type="checkbox" checked class="accent-stone-700" />
-      레이어 펼치기
+      {text.toggle}
     </label>
 
     <div class="viewport flex h-[380px] items-center justify-center bg-stone-50 dark:bg-stone-900/60">
@@ -71,7 +93,7 @@ const layers = [
     </ol>
   </div>
   <figcaption class="mt-3 text-sm text-stone-500 dark:text-stone-400">
-    브라우저는 페이지를 여러 레이어로 나누어 각각 래스터화한 뒤, Composite 단계에서 겹쳐 한 장의 화면으로 만듭니다.
+    {text.caption}
   </figcaption>
 </figure>
 
