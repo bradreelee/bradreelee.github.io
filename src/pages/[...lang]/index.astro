@@ -32,9 +32,6 @@ const links = [{ label: 'Email', href: `mailto:${profile.email}` }, ...profile.l
           </a>
         ))
       }
-      <button type="button" id="save-pdf" class="cursor-pointer underline decoration-stone-300 underline-offset-4 hover:decoration-stone-800 print:hidden dark:hover:decoration-stone-200">
-        {t.savePdf}
-      </button>
     </nav>
   </header>
 
@@ -77,7 +74,3 @@ const links = [{ label: 'Email', href: `mailto:${profile.email}` }, ...profile.l
     )
   }
 </Layout>
-
-<script>
-  document.getElementById('save-pdf')?.addEventListener('click', () => window.print());
-</script>
