@@ -147,9 +147,75 @@ JavaScript로 매 프레임 `element.style.transform`을 직접 바꾸는 경우
 
 차이를 직접 확인하려면 Chrome DevTools를 사용합니다.
 
-1. **Performance 패널**에서 애니메이션이 진행되는 동안 기록합니다. `left`로 움직이는 경우에는 매 프레임 보라색 **Layout** 블록과 초록색 **Paint** 블록이 반복해서 나타납니다. `transform`으로 움직이는 경우에는 이 블록이 사라지고 합성 작업만 남습니다.
+1. **Performance 패널**에서 애니메이션이 진행되는 동안 기록합니다. `left`로 움직이는 경우에는 매 프레임 보라색 **Layout** 블록과 초록색 **Paint** 블록이 반복해서 나타납니다. `transform`으로 움직이는 경우에는 이 블록이 사라지고, 메인 스레드에는 할 일이 남지 않습니다.
+
+<figure class="not-prose my-8">
+  <div class="grid gap-5 rounded-2xl border border-stone-200 p-3 sm:p-4 dark:border-stone-800">
+    <div>
+      <p class="mb-2 text-sm font-semibold text-stone-900 dark:text-stone-100"><code>left</code>로 움직일 때</p>
+      <img
+        src="/images/blog/rendering-performance/devtools-perf-left.webp"
+        alt="Performance 패널에서 프레임마다 보라색 Layout 블록과 초록색 Paint 블록이 반복되는 left 애니메이션 기록"
+        loading="lazy"
+        class="w-full rounded-lg border border-stone-200 dark:border-stone-800"
+      />
+    </div>
+    <div>
+      <p class="mb-2 text-sm font-semibold text-stone-900 dark:text-stone-100"><code>transform</code>으로 움직일 때</p>
+      <img
+        src="/images/blog/rendering-performance/devtools-perf-transform.webp"
+        alt="Performance 패널에서 프레임은 계속 그려지지만 Main 트랙이 비어 있는 transform 애니메이션 기록"
+        loading="lazy"
+        class="w-full rounded-lg border border-stone-200 dark:border-stone-800"
+      />
+    </div>
+  </div>
+  <figcaption class="mt-3 text-sm text-stone-500 dark:text-stone-400">
+    <code>left</code>로 움직이면 매 프레임 메인 스레드에서 Layout과 Paint가 반복되고, <code>transform</code>으로 움직이면 메인 스레드가 비어 있습니다. 블록이 잘 보이도록 CPU를 20배 느리게 설정하고 기록했습니다.
+  </figcaption>
+</figure>
+
 2. **Rendering 탭**의 **Paint flashing**을 켜면, 다시 그려지는 영역이 초록색으로 깜빡입니다. `left` 애니메이션에서는 상자가 움직이는 내내 깜빡이고, `transform` 애니메이션에서는 깜빡이지 않습니다.
+
+<figure class="not-prose my-8">
+  <div class="grid gap-5 rounded-2xl border border-stone-200 p-3 sm:p-4 dark:border-stone-800">
+    <div>
+      <img
+        src="/images/blog/rendering-performance/devtools-paint-flashing-left.webp"
+        alt="Paint flashing을 켜자 left 상자가 지나간 자리가 초록색으로 칠해진 화면"
+        loading="lazy"
+        class="w-full rounded-lg border border-stone-200 dark:border-stone-800"
+      />
+    </div>
+    <div>
+      <img
+        src="/images/blog/rendering-performance/devtools-paint-flashing-transform.webp"
+        alt="Paint flashing을 켜도 transform 상자에는 초록색이 나타나지 않는 화면"
+        loading="lazy"
+        class="w-full rounded-lg border border-stone-200 dark:border-stone-800"
+      />
+    </div>
+  </div>
+  <figcaption class="mt-3 text-sm text-stone-500 dark:text-stone-400">
+    <code>left</code> 상자는 지나가는 자리마다 초록색으로 깜빡이지만, <code>transform</code> 상자는 움직이는 동안에도 다시 칠해지지 않습니다.
+  </figcaption>
+</figure>
+
 3. 같은 탭의 **Layer borders**를 켜면, 어떤 요소가 별도의 레이어로 분리되었는지 테두리로 확인할 수 있습니다.
+
+<figure class="not-prose my-8">
+  <div class="rounded-2xl border border-stone-200 p-3 sm:p-4 dark:border-stone-800">
+    <img
+      src="/images/blog/rendering-performance/devtools-layer-borders.webp"
+      alt="Layer borders를 켜자 transform 상자에만 주황색 레이어 테두리가 표시된 화면"
+      loading="lazy"
+      class="w-full rounded-lg border border-stone-200 dark:border-stone-800"
+    />
+  </div>
+  <figcaption class="mt-3 text-sm text-stone-500 dark:text-stone-400">
+    <code>transform</code> 상자에만 주황색 테두리가 따로 그려집니다. 별도의 레이어로 분리되었다는 뜻입니다. 가장 바깥쪽 테두리는 페이지 전체를 담는 루트 레이어입니다.
+  </figcaption>
+</figure>
 
 ### translate라고 무조건 빠른건 아니다
 
