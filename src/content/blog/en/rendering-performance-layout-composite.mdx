@@ -251,6 +251,8 @@ In the browser, scrolling is handled first by the compositor thread. So the list
 - **Left**: When a scroll event arrives, React renders for 40 ms and the commit changes the tab bar's `top`. `top` is a layout property, so Style, Layout and Paint then run again on the main thread. The bar is drawn at its new position only after this whole pipeline finishes, so in the meantime it is carried up with the list and then snaps back. That is what you see as jitter.
 - **Right**: The browser handles `position: sticky` in the same step as scrolling. Even with the main thread blocked for 40 ms, the tab bar stays in place.
 
+The real case was more complex, but just like the difference between the two approaches above, understanding the rendering pipeline is what let us build an animation without stutter.
+
 ## Summary
 
 - React's re-render optimizations reduce the time JavaScript runs on the main thread. They do not touch the cost of the Style, Layout, Paint and Composite steps the browser runs after the DOM changes.
