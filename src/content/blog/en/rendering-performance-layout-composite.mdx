@@ -12,6 +12,7 @@ import MainThreadBlock from "../../../components/demos/MainThreadBlock.tsx";
 import ReactRenderCommit from "../../../components/figures/ReactRenderCommit.astro";
 import FrameTimeline from "../../../components/figures/FrameTimeline.astro";
 import LayerStack from "../../../components/figures/LayerStack.astro";
+import ScrollJitter from "../../../components/demos/ScrollJitter.tsx";
 
 The word "rendering" shows up in many fields. YouTubers sometimes post notices like "Upload delayed due to a rendering error." A friend who does 3D design might say "I left it rendering." And if you have worked with React, you have run into the word more times than you can count.
 
@@ -231,6 +232,24 @@ Also, `transform` does not change the layout, so UI like an accordion needs a di
 The same structure appears in React Native. Setting `useNativeDriver: true` in React Native's `Animated` API runs the animation on the native UI thread instead of the JS thread. But this option only works for properties that do not affect layout, such as `transform` and `opacity`. Changing layout properties such as `width`, `height` and `top` requires the Yoga layout engine to recalculate.
 
 With Reanimated, you can animate layout properties on the UI thread as well. Even so, the cost of recalculating layout every frame is still there. So, just as on the web, it pays to express animations with `transform` and `opacity` whenever you can.
+
+## Case study: fixing a jittery sticky header
+
+In a real project, the tab bar pinned to the top of a transfer screen jittered up and down while scrolling.
+
+Here is the same effect reproduced in the browser. Both implementations show the same list, and on every scroll event React does a heavy render that takes 40 ms. The only difference is how the tab bar is pinned.
+
+<Demo
+  label="Live preview"
+  caption="On the left, React renders on every scroll and then changes the tab bar's top. On the right, the bar is pinned with position: sticky, so it stays steady even though rendering is slow."
+>
+  <ScrollJitter client:visible lang="en" />
+</Demo>
+
+In the browser, scrolling is handled first by the compositor thread. So the list follows your finger or wheel right away.
+
+- **Left**: When a scroll event arrives, React renders for 40 ms and the commit changes the tab bar's `top`. `top` is a layout property, so Style, Layout and Paint then run again on the main thread. The bar is drawn at its new position only after this whole pipeline finishes, so in the meantime it is carried up with the list and then snaps back. That is what you see as jitter.
+- **Right**: The browser handles `position: sticky` in the same step as scrolling. Even with the main thread blocked for 40 ms, the tab bar stays in place.
 
 ## Summary
 
