@@ -1,0 +1,96 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Chan Yong Lee – Resume</title>
+<style>
+  @page { size: A4; margin: 11mm 14mm; }
+  * { box-sizing: border-box; }
+  body { margin: 0; font-family: -apple-system, "Helvetica Neue", Arial, sans-serif; font-size: 9.2pt; line-height: 1.32; color: #1c1917; }
+  a { color: inherit; text-decoration: none; }
+  header { border-bottom: 1px solid #d6d3d1; padding-bottom: 6pt; margin-bottom: 7pt; }
+  h1 { font-size: 19pt; margin: 0 0 2pt; letter-spacing: -0.2pt; }
+  .role { font-size: 10.5pt; color: #44403c; margin: 0 0 4pt; }
+  .contact { color: #57534e; font-size: 9pt; }
+  .contact span + span::before { content: "·"; margin: 0 5pt; color: #a8a29e; }
+  h2 { font-size: 8.6pt; text-transform: uppercase; letter-spacing: 1pt; color: #78716c; margin: 7pt 0 3pt; border-bottom: 1px solid #e7e5e4; padding-bottom: 2pt; }
+  p { margin: 0 0 3pt; }
+  .entry { margin-bottom: 4pt; break-inside: avoid; }
+  .row { display: flex; justify-content: space-between; gap: 10pt; }
+  .org { font-weight: 600; }
+  .date { color: #78716c; white-space: nowrap; font-size: 9pt; }
+  .sub { color: #44403c; font-style: italic; }
+  ul { margin: 2pt 0 0; padding-left: 13pt; }
+  li { margin-bottom: 1.5pt; }
+  .proj { font-weight: 600; }
+  .stack { color: #78716c; }
+  .skills div { margin-bottom: 1.5pt; }
+  .skills b { display: inline-block; width: 92pt; font-weight: 600; }
+</style>
+</head>
+<body>
+<header>
+  <h1>Chan Yong Lee</h1>
+  <p class="role">Full-stack Engineer · Backend, mobile and cloud · Seoul, Korea</p>
+  <div class="contact">
+    <span>chantree607@gmail.com</span><span>{{PHONE}}</span><span><a href="https://bradreelee.github.io/en/">bradreelee.github.io</a></span>
+  </div>
+</header>
+
+<h2>Summary</h2>
+<p>Full-stack engineer with 4+ years across backend services, web, mobile and cloud. At LG CNS I have shipped systems for LG Group companies and overseas clients, including leading a multinational delivery team in Indonesia. On the side I lead engineering for Amoring, a live dating app: I built its backend, then rebuilt the whole product (API server, iOS, Android, admin) alone in 40 days, and run it with metrics. B.Sc. in Computer Science from RWTH Aachen; co-author of an IEEE IV 2022 paper.</p>
+
+<h2>Experience</h2>
+
+<div class="entry">
+  <div class="row"><span class="org">Amoring</span><span class="date">Nov 2025 – Present</span></div>
+  <div class="row"><span class="sub">Engineering Lead (side project) · location-based dating app on App Store and Google Play</span></div>
+  <ul>
+    <li><span class="proj">V2 rebuild (Jul–Aug 2026):</span> Rewrote a service split across server, iOS, Android and admin repositories into one monorepo and shipped it to both stores alone in 40 days; V1 had taken three engineers about eight months. <span class="stack">NestJS, GraphQL, PostgreSQL, Redis, AWS, React Native</span></li>
+    <li>Built an AI development harness that turns every correction into a project rule, cutting corrections from 8.3 to 1.5 per 100 prompts; isolated DB, API server and Redis per worktree so parallel agent environments start in 11.5 s instead of 1–2 min.</li>
+    <li><span class="proj">Metric-driven onboarding:</span> Analyzed the sign-up funnel during offline user acquisition; changes raised sign-ups per session from 27.0 to 56.5 (2.1x) and identity verification completion from 23.8% to 64.6%.</li>
+    <li><span class="proj">V1 backend (Nov 2025 – Jul 2026):</span> Built the backend and coordinated a team of three engineers (backend, iOS, Android) through the first release.</li>
+  </ul>
+</div>
+
+<div class="entry">
+  <div class="row"><span class="org">LG CNS</span><span class="date">Jul 2022 – Present</span></div>
+  <div class="row"><span class="sub">Software Engineer · full-stack web, then mobile</span></div>
+  <ul>
+    <li><span class="proj">BankX, Thai internet bank (Sep 2025 – Present):</span> React Native engineer on a new bank led by SCBX with KakaoBank and WeBank as partners, working through KakaoBank; focus on animation and UI-thread performance. Reported the root cause of a Storybook React Native crash, fixed upstream in v10. <span class="stack">React Native, Reanimated</span></li>
+    <li><span class="proj">Real-time interpretation app (Feb–Aug 2025):</span> Built a Flutter app with native iOS/Android audio recording; optimized it with multithreading. About 700 employee users after the 1.0 release. <span class="stack">Flutter, Azure Speech SDK</span></li>
+    <li><span class="proj">Lippo MyGo+, Indonesia (Jul 2024 – Jan 2025):</span> Led delivery of a telematics insurance app with Korean and Indonesian engineers from three vendor companies: defined requirements and backlog, ran sprints, ran integration and user acceptance tests, and supported the App Store and Google Play launch.</li>
+    <li><span class="proj">LG Electronics ERP mobile app (Mar–Jun 2024):</span> Built a Flutter WebView-based app and packaged its native features into a reusable library.</li>
+    <li><span class="proj">LG Energy Solution internal system (Nov 2023 – Feb 2024):</span> Full-stack development of a rebuilt employee welfare and workplace system; improved React frontend performance.</li>
+    <li><span class="proj">LG Group executive HR system (Apr–Nov 2023):</span> Built the web application shared across LG affiliates; cut First Contentful Paint by 40% (Lighthouse). <span class="stack">React</span></li>
+    <li><span class="proj">AWS EKS JAM for App Modernization (Jan–Apr 2023):</span> Built a gamified AWS EKS learning platform; automated grading by using EKS cluster authentication. <span class="stack">AWS EKS, Kubernetes</span></li>
+    <li><span class="proj">Massage chair reservation system (internal side project, 2023):</span> Built and deployed a full-stack reservation service for employees. <span class="stack">React, Spring Boot</span></li>
+  </ul>
+</div>
+
+<h2>Education &amp; Training</h2>
+
+<div class="entry">
+  <div class="row"><span class="org">RWTH Aachen University, Germany</span><span class="date">Oct 2018 – Mar 2022</span></div>
+  <div class="row"><span class="sub">B.Sc. in Computer Science</span></div>
+  <ul>
+    <li>Thesis: modeled the cache hierarchy and instruction decoding in a C++ hardware emulator for an autonomous driving simulator, bringing execution time estimates to the same order of magnitude as measured WCET. Co-authored a paper at the IEEE Intelligent Vehicles Symposium (IV 2022).</li>
+    <li>Porsche IT Campus Scholarship (2019); KOSEF Germany scholarship award (2020).</li>
+  </ul>
+</div>
+
+<div class="entry">
+  <div class="row"><span class="org">Cohere</span><span class="date">Jul – Aug 2025</span></div>
+  <div class="row"><span class="sub">Agent Build program</span></div>
+</div>
+
+<h2>Skills</h2>
+<div class="skills">
+  <div><b>Languages</b>TypeScript, JavaScript, Java, Dart, Swift, C++</div>
+  <div><b>Backend &amp; data</b>NestJS, GraphQL, Spring Boot, PostgreSQL, Redis</div>
+  <div><b>Cloud &amp; infra</b>AWS, Amazon EKS, Kubernetes, Docker</div>
+  <div><b>Frontend &amp; mobile</b>React, React Native, Reanimated, Flutter</div>
+  <div><b>Spoken</b>Korean (native), English (fluent), German (fluent)</div>
+</div>
+</body>
+</html>

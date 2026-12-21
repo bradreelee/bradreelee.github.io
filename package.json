@@ -10,6 +10,7 @@
     "build": "astro build",
     "preview": "astro preview",
     "pdf": "astro build && node scripts/pdf.mjs",
+    "resume": "node scripts/resume-pdf.mjs",
     "astro": "astro"
   },
   "dependencies": {

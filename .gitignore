@@ -34,3 +34,6 @@ drafts/
 
 # generated PDFs
 pdf/
+
+# phone number for the resume PDF (kept out of the public repo)
+resume/.phone
