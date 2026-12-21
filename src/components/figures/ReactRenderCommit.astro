@@ -1,0 +1,140 @@
+---
+// Figure: React calls the components to build an "after" tree, compares it with
+// the "before" tree, and commits only the changed node to the real DOM.
+
+interface Node {
+  id: string;
+  x: number;
+  y: number;
+  parent?: string;
+}
+
+const W = 70; // node box width
+const H = 28; // node box height
+
+// One tree shape shared by all three columns. x is relative to the column.
+const shape: Node[] = [
+  { id: 'root', x: 110, y: 70 },
+  { id: 'a', x: 50, y: 140, parent: 'root' },
+  { id: 'b', x: 160, y: 140, parent: 'root' },
+  { id: 'a1', x: 50, y: 210, parent: 'a' },
+  { id: 'b1', x: 122, y: 210, parent: 'b' },
+  { id: 'b2', x: 198, y: 210, parent: 'b' },
+];
+
+const columns = [
+  {
+    x: 0,
+    y: 0,
+    title: 'before Virtual DOM',
+    sub: '이전 렌더링 결과',
+    labels: { root: '<App>', a: '<Header>', a1: '<Title>', b: '<List>', b1: '<Item 1>', b2: '<Item 2>' },
+    mono: false,
+    changed: null as string | null,
+  },
+  {
+    x: 300,
+    y: 0,
+    title: 'after Virtual DOM',
+    sub: '컴포넌트를 다시 호출한 결과',
+    labels: { root: '<App>', a: '<Header>', a1: '<Title>', b: '<List>', b1: '<Item 1>', b2: '<Item 2>' },
+    mono: false,
+    changed: 'b2',
+  },
+  {
+    x: 160,
+    y: 270,
+    title: '실제 DOM',
+    sub: '바뀐 노드만 갱신',
+    labels: { root: 'div', a: 'header', a1: 'h1', b: 'ul', b1: 'li', b2: 'li' },
+    mono: true,
+    changed: 'b2',
+  },
+];
+
+const byId = Object.fromEntries(shape.map((n) => [n.id, n]));
+---
+
+<figure class="not-prose my-8">
+  <div class="overflow-x-auto rounded-2xl border border-stone-200 p-3 sm:p-4 dark:border-stone-800">
+    <svg
+      viewBox="0 0 540 510"
+      class="mx-auto h-auto w-full max-w-[580px]"
+      role="img"
+      aria-label="before Virtual DOM과 after Virtual DOM을 비교한 뒤, 바뀐 Item 2 노드만 실제 DOM에 커밋하는 과정"
+    >
+      <defs>
+        <marker id="rrc-arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+          <path d="M0 0 L10 5 L0 10 z" class="fill-stone-400 dark:fill-stone-500" />
+        </marker>
+      </defs>
+
+      {columns.map((col) => (
+        <g transform={`translate(${col.x} ${col.y})`}>
+          <text x="110" y="18" text-anchor="middle" class="fill-stone-900 text-[14px] font-semibold dark:fill-stone-100">
+            {col.title}
+          </text>
+          <text x="110" y="36" text-anchor="middle" class="fill-stone-500 text-[12px] dark:fill-stone-400">
+            {col.sub}
+          </text>
+
+          {shape.filter((n) => n.parent).map((n) => {
+            const p = byId[n.parent!];
+            return (
+              <line
+                x1={p.x}
+                y1={p.y + H / 2}
+                x2={n.x}
+                y2={n.y - H / 2}
+                class="stroke-stone-300 dark:stroke-stone-700"
+                stroke-width="1.5"
+              />
+            );
+          })}
+
+          {shape.map((n) => {
+            const hot = col.changed === n.id;
+            return (
+              <g>
+                <rect
+                  x={n.x - W / 2}
+                  y={n.y - H / 2}
+                  width={W}
+                  height={H}
+                  rx="6"
+                  stroke-width="1.5"
+                  class={
+                    hot
+                      ? 'fill-amber-100 stroke-amber-500 dark:fill-amber-950 dark:stroke-amber-500'
+                      : 'fill-white stroke-stone-300 dark:fill-stone-900 dark:stroke-stone-700'
+                  }
+                />
+                <text
+                  x={n.x}
+                  y={n.y + 4}
+                  text-anchor="middle"
+                  class={`text-[12px] ${col.mono ? 'font-mono' : ''} ${
+                    hot ? 'fill-amber-800 font-semibold dark:fill-amber-300' : 'fill-stone-700 dark:fill-stone-300'
+                  }`}
+                >
+                  {col.labels[n.id as keyof typeof col.labels]}
+                </text>
+              </g>
+            );
+          })}
+        </g>
+      ))}
+
+      <!-- before ↔ after: compare -->
+      <line x1="232" y1="140" x2="268" y2="140" class="stroke-stone-400 dark:stroke-stone-500" stroke-width="1.5" marker-start="url(#rrc-arrow)" marker-end="url(#rrc-arrow)" />
+      <text x="250" y="128" text-anchor="middle" class="fill-stone-500 text-[12px] font-medium dark:fill-stone-400">비교</text>
+
+      <!-- after → DOM: commit -->
+      <line x1="410" y1="238" x2="340" y2="276" class="stroke-stone-400 dark:stroke-stone-500" stroke-width="1.5" marker-end="url(#rrc-arrow)" />
+      <text x="384" y="270" class="fill-stone-500 text-[12px] font-medium dark:fill-stone-400">커밋</text>
+    </svg>
+  </div>
+  <figcaption class="mt-3 text-sm text-stone-500 dark:text-stone-400">
+    React는 컴포넌트를 다시 호출해서 after 트리를 만들고, before 트리와 비교해서 달라진 노드만 실제 DOM에 반영합니다.
+  </figcaption>
+</figure>
